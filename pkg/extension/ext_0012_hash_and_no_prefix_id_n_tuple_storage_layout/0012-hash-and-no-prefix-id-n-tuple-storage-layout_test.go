@@ -161,9 +161,9 @@ func TestStorageLayoutHashAndNoPrefixIdNTuple(t *testing.T) {
 			sl, err := extensionFactory.LoadExtensionManager(env.ConfigFS)
 			require.NoError(t, err)
 
-			path, err := sl.BuildStorageRootPath(nil, tc.objectID)
+			p, err := sl.BuildStorageRootPath(nil, tc.objectID)
 			require.NoError(t, err)
-			require.Equal(t, tc.expectedPath, path)
+			require.Equal(t, tc.expectedPath, p)
 		})
 	}
 }

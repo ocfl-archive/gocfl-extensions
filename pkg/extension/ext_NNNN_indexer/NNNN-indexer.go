@@ -6,6 +6,7 @@ package ext_NNNN_indexer
 import (
 	"bufio"
 	"bytes"
+	"context"
 	_ "embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
@@ -30,7 +31,6 @@ import (
 )
 
 const IndexerName = "NNNN-indexer"
-const IndexerDescription = "technical metadata for all files"
 
 //go:embed NNNN-indexer.md
 var IndexerDoc string
@@ -114,7 +114,7 @@ func (sl *Indexer) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Exten
 	return sl
 }
 
-func (sl *Indexer) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *Indexer) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.IndexerConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal IndexerConfig '%s'", string(data))
 	}
@@ -155,7 +155,7 @@ func (sl *Indexer) IsRegistered() bool { return false }
 
 func (sl *Indexer) GetName() string { return IndexerName }
 
-func (sl *Indexer) SetFS(fsys fs.FS, create bool) {
+func (sl *Indexer) SetFS(fsys fs.FS, _ bool) {
 	if sfs, ok := fsys.(appendfs.FS); ok {
 		sl.fsys = sfs
 	}
@@ -165,7 +165,7 @@ func (sl *Indexer) GetFS() fs.FS {
 	return sl.fsys
 }
 
-func (sl *Indexer) SetParams(params map[string]string) error {
+func (sl *Indexer) SetParams(map[string]string) error {
 	return nil
 }
 
@@ -174,7 +174,7 @@ func (sl *Indexer) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.IndexerConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -321,10 +321,10 @@ func (sl *Indexer) StreamObject(object object.VersionWriter, reader io.Reader, s
 			return errors.Wrapf(err, "cannot write to tempfile")
 		}
 		_ = tmpFile.Close()
-		result, err = sl.indexerActions.DoV2(tmpFilename, stateFiles, sl.Actions)
+		result, err = sl.indexerActions.DoV2Context(context.Background(), tmpFilename, stateFiles, sl.Actions)
 		_ = os.Remove(tmpFilename)
 	} else {
-		result, err = sl.indexerActions.Stream(reader, stateFiles, sl.Actions)
+		result, err = sl.indexerActions.StreamContext(context.Background(), reader, stateFiles, sl.Actions)
 	}
 	if err != nil {
 		return errors.Wrapf(err, "cannot index '%s'", stateFiles)

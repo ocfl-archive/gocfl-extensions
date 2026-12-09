@@ -65,7 +65,7 @@ func (sl *NTupleOmitPrefixStorageLayout) WithLogger(logger ocfllogger.OCFLLogger
 	return sl
 }
 
-func (sl *NTupleOmitPrefixStorageLayout) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *NTupleOmitPrefixStorageLayout) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.NTupleOmitPrefixStorageLayoutConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal NTupleOmitPrefixStorageLayoutConfig '%s'", string(data))
 	}
@@ -111,7 +111,7 @@ func (sl *NTupleOmitPrefixStorageLayout) IsRegistered() bool {
 	return true
 }
 
-func (sl *NTupleOmitPrefixStorageLayout) Stat(w io.Writer, statInfo []object.StatInfo) error {
+func (sl *NTupleOmitPrefixStorageLayout) Stat(_ io.Writer, _ []object.StatInfo) error {
 	return nil
 }
 
@@ -126,7 +126,7 @@ func (sl *NTupleOmitPrefixStorageLayout) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -138,7 +138,7 @@ func (sl *NTupleOmitPrefixStorageLayout) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -151,7 +151,7 @@ func (sl *NTupleOmitPrefixStorageLayout) WriteLayout(fsys appendfs.FS) error {
 	return nil
 }
 
-func (sl *NTupleOmitPrefixStorageLayout) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *NTupleOmitPrefixStorageLayout) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	/*
 	  1) Remove the prefix, which is everything to the left of the right-most instance of the delimiter, as well as the delimiter. If there is no delimiter, the whole id is used; if the delimiter is found at the end, an error is thrown.
 	*/

@@ -42,12 +42,9 @@ var DirectCleanDoc string
 var directCleanRuleAll = regexp.MustCompile("[\u0000-\u001f\u007f\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\n\t*?:\\[\\]\"<>|(){}&'!\\;#@]")
 var directCleanRuleWhitespace = regexp.MustCompile("[\u0009\u000a-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000]")
 var directCleanRuleEqual = regexp.MustCompile("=(u[a-zA-Z0-9]{4})")
-var directCleanRule_1_5 = regexp.MustCompile("[\u0000-\u001F\u007F\n\r\t*?:\\[\\]\"<>|(){}&'!\\;#@]")
-var directCleanRule_2_4_6 = regexp.MustCompile("^[\\-~\u0009\u000a-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000]*(.*?)[\u0009\u000a-\u000d\u0020\u0085\u00a0\u1680\u2000-\u20a0\u2028\u2029\u202f\u205f\u3000]*$")
+var directCleanRule15 = regexp.MustCompile("[\u0000-\u001F\u007F\n\r\t*?:\\[\\]\"<>|(){}&'!\\;#@]")
+var directCleanRule246 = regexp.MustCompile("^[\\-~\u0009\u000a-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000]*(.*?)[\u0009\u000a-\u000d\u0020\u0085\u00a0\u1680\u2000-\u20a0\u2028\u2029\u202f\u205f\u3000]*$")
 var directCleanRulePeriods = regexp.MustCompile("^\\.+$")
-
-var directCleanErrFilenameTooLong = errors.New("filename too long")
-var directCleanErrPathnameTooLong = errors.New("pathname too long")
 
 func NewDirectClean() (extensiontypes.Extension, error) {
 	config := &DirectCleanConfig{
@@ -102,7 +99,7 @@ func (sl *DirectClean) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.E
 	return sl
 }
 
-func (sl *DirectClean) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *DirectClean) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.DirectCleanConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal DirectCleanConfig '%s'", string(data))
 	}
@@ -161,7 +158,7 @@ func (sl *DirectClean) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.DirectCleanConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -173,7 +170,7 @@ func (sl *DirectClean) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -186,12 +183,12 @@ func (sl *DirectClean) WriteLayout(fsys appendfs.FS) error {
 	return nil
 }
 
-// interface
-func (sl *DirectClean) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+// BuildStorageRootPath builds the storage root path for the given id.
+func (sl *DirectClean) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	return sl.build(id)
 }
 
-func (sl *DirectClean) BuildObjectManifestPath(originalPath string, area string) (string, error) {
+func (sl *DirectClean) BuildObjectManifestPath(originalPath string, _ string) (string, error) {
 	return sl.build(originalPath)
 }
 
@@ -254,8 +251,8 @@ func (sl *DirectClean) build(fname string) (string, error) {
 			}
 		} else {
 			n = directCleanRuleWhitespace.ReplaceAllString(n, sl.WhitespaceReplacementString)
-			n = directCleanRule_1_5.ReplaceAllString(n, sl.ReplacementString)
-			n = directCleanRule_2_4_6.ReplaceAllString(n, "$1")
+			n = directCleanRule15.ReplaceAllString(n, sl.ReplacementString)
+			n = directCleanRule246.ReplaceAllString(n, "$1")
 			if directCleanRulePeriods.MatchString(n) {
 				n = sl.ReplacementString + n[1:]
 			}

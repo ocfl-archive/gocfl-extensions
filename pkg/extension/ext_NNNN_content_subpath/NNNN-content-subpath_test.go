@@ -241,9 +241,9 @@ func TestContentSubPath(t *testing.T) {
 	})
 
 	t.Run("GetAreaPath", func(t *testing.T) {
-		path, err := extManager.GetAreaPath("content")
+		p, err := extManager.GetAreaPath("content")
 		require.NoError(t, err)
-		require.Equal(t, "data", path)
+		require.Equal(t, "data", p)
 
 		_, err = extManager.GetAreaPath("invalid")
 		require.Error(t, err)

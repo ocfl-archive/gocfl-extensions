@@ -17,11 +17,12 @@ require (
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
 	github.com/ocfl-archive/filesystem v1.0.20
 	github.com/ocfl-archive/gocfl/v3 v3.0.15
-	github.com/ocfl-archive/indexer/v3 v3.0.47
+	github.com/ocfl-archive/indexer/v3 v3.0.48
 	github.com/rs/zerolog v1.35.1
 	github.com/santhosh-tekuri/jsonschema/v5 v5.3.1
 	github.com/spf13/afero v1.16.1
 	github.com/stretchr/testify v1.12.1
+	go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/exp v0.0.0-20261206190424-7640f1e0f9bf
 	golang.org/x/image v0.49.0
@@ -91,7 +92,6 @@ require (
 	go.ub.unibas.ch/cloud/minikvstore v1.0.2 // indirect
 	go.ub.unibas.ch/cloud/miniresolverclient v1.0.5 // indirect
 	go.ub.unibas.ch/cloud/minivaultclient v1.0.16 // indirect
-	go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/net v0.64.0 // indirect

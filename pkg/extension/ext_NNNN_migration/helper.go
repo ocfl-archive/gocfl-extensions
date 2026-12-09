@@ -13,7 +13,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 )
 
-func GetMigrations(conf *ConfigMigration) (*migration, error) {
+func getMigrations(conf *ConfigMigration) (*migration, error) {
 	m := &migration{
 		Functions: map[string]*function{},
 	}

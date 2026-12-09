@@ -54,7 +54,7 @@ func (sl *StorageLayoutFlatDirect) WithLogger(logger ocfllogger.OCFLLogger) exte
 	return sl
 }
 
-func (sl *StorageLayoutFlatDirect) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *StorageLayoutFlatDirect) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.StorageLayoutFlatDirectConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal StorageLayoutFlatDirectConfig '%s'", string(data))
 	}
@@ -73,7 +73,7 @@ func (sl *StorageLayoutFlatDirect) IsRegistered() bool {
 	return true
 }
 
-func (sl *StorageLayoutFlatDirect) Stat(w io.Writer, statInfo []object.StatInfo) error {
+func (sl *StorageLayoutFlatDirect) Stat(_ io.Writer, _ []object.StatInfo) error {
 	return nil
 }
 
@@ -88,7 +88,7 @@ func (sl *StorageLayoutFlatDirect) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -100,7 +100,7 @@ func (sl *StorageLayoutFlatDirect) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -113,7 +113,7 @@ func (sl *StorageLayoutFlatDirect) WriteLayout(fsys appendfs.FS) error {
 	return nil
 }
 
-func (sl *StorageLayoutFlatDirect) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *StorageLayoutFlatDirect) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	return id, nil
 }
 

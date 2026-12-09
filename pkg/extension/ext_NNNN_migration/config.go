@@ -1,16 +1,16 @@
 package ext_NNNN_migration
 
-import configutil "github.com/je4/utils/v2/pkg/config"
+import "go.ub.unibas.ch/config/pkg/types"
 
 type ConfigMigrationFunction struct {
-	ID                  string              `toml:"id"`
-	Title               string              `toml:"title"`
-	Command             string              `toml:"command"`
-	Strategy            string              `toml:"strategy"`
-	FilenameRegexp      string              `toml:"filenameregexp"`
-	FilenameReplacement string              `toml:"filenamereplacement"`
-	Timeout             configutil.Duration `toml:"timeout"`
-	Pronoms             []string            `toml:"pronoms"`
+	ID                  string         `toml:"id"`
+	Title               string         `toml:"title"`
+	Command             string         `toml:"command"`
+	Strategy            string         `toml:"strategy"`
+	FilenameRegexp      string         `toml:"filenameregexp"`
+	FilenameReplacement string         `toml:"filenamereplacement"`
+	Timeout             types.Duration `toml:"timeout"`
+	Pronoms             []string       `toml:"pronoms"`
 }
 
 type ConfigMigration struct {

@@ -14,7 +14,6 @@ import (
 )
 
 const DigestAlgorithmsName = "0009-digest-algorithms"
-const DigestAlgorithmsDescription = "controlled vocabulary of digest algorithm names that may be used to indicate the given algorithm in fixity blocks of OCFL Objects"
 
 //go:embed 0009-digest-algorithms.md
 var DigestAlgorithmsDoc string

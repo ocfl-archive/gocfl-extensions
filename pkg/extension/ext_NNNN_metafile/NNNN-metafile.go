@@ -35,7 +35,6 @@ import (
 )
 
 const MetaFileName = "NNNN-metafile"
-const MetaFileDescription = "adds a file in extension folder"
 
 //go:embed NNNN-metafile.md
 var MetaFileDoc string
@@ -51,6 +50,9 @@ func Init(fSys fs.FS, logger ocfllogger.OCFLLogger) {
 		return NewMetaFile(fSys, logger)
 	}, GetMetaFileParams, &MetaFileDoc)
 }
+
+var _ = Init
+
 func GetMetaFileParams() ([]*extension.ExternalParam, error) {
 	return []*extension.ExternalParam{
 		{
@@ -208,7 +210,7 @@ func (sl *MetaFile) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.MetaFileConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -327,7 +329,7 @@ func (sl *MetaFile) UpdateObjectBefore(obj object.VersionWriter) error {
 	default:
 		return errors.Errorf("url scheme '%s' not supported", sl.metadataSource.Scheme)
 	}
-	defer rc.Close()
+	defer func() { _ = rc.Close() }()
 
 	var infoData []byte
 	var info any
@@ -409,7 +411,7 @@ func downloadFile(u string) ([]byte, error) {
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot get '%s'", u)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	metadata, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot read body from '%s'", u)

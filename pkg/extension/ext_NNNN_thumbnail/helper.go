@@ -9,7 +9,7 @@ import (
 	"github.com/google/shlex"
 )
 
-func GetThumbnails(conf *ConfigThumbnail) (*engine, error) {
+func getThumbnails(conf *ConfigThumbnail) (*engine, error) {
 	if conf == nil {
 		return nil, errors.New("thumbnail configuration is nil")
 	}

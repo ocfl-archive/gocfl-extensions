@@ -30,7 +30,6 @@ import (
 )
 
 const FilesystemName = "NNNN-filesystem"
-const FilesystemDescription = "preserves filesytem metadata"
 
 //go:embed NNNN-filesystem.md
 var FilesystemDoc string
@@ -94,7 +93,7 @@ func (fi *Filesystem) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Ex
 	return fi
 }
 
-func (fi *Filesystem) Load(data jsontext.Value, extFS fs.FS) error {
+func (fi *Filesystem) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, fi.FilesystemConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal FilesystemConfig '%s'", string(data))
 	}
@@ -124,7 +123,7 @@ func (fi *Filesystem) DeleteFileBefore(object.VersionWriter, string, string) err
 	return nil
 }
 
-func (fi *Filesystem) AddFileAfter(versionWriter object.VersionWriter, sourceFS fs.FS, source []string, internalPath, digest, area string, isDir bool) error {
+func (fi *Filesystem) AddFileAfter(versionWriter object.VersionWriter, sourceFS fs.FS, source []string, _, _ string, area string, isDir bool) error {
 	if isDir && fi.Folders == "" {
 		return nil
 	}
@@ -351,7 +350,7 @@ func (fi *Filesystem) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, fi.FilesystemConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}

@@ -22,7 +22,7 @@ import (
 	_ "golang.org/x/image/webp"
 )
 
-func (thumb *Thumbnail) StreamObject(object object.VersionWriter, reader io.Reader, stateFiles []string, dest string) error {
+func (thumb *Thumbnail) StreamObject(object object.VersionWriter, reader io.Reader, stateFiles []string, _ string) error {
 	if len(stateFiles) == 0 {
 		return errors.Errorf("no state files for object '%s'", object.GetID())
 	}
@@ -133,7 +133,7 @@ func (thumb *Thumbnail) StreamObject(object object.VersionWriter, reader io.Read
 	return nil
 }
 
-func (thumb *Thumbnail) AddFileAfter(versionWriter object.VersionWriter, sourceFS fs.FS, source []string, internalPath, digest, area string, isDir bool) error {
+func (thumb *Thumbnail) AddFileAfter(versionWriter object.VersionWriter, _ fs.FS, _ []string, internalPath, digest, _ string, _ bool) error {
 	inventory := versionWriter.GetObject().GetInventory()
 	head := inventory.GetHead()
 	if _, ok := thumb.counter[head.String()]; !ok {

@@ -45,7 +45,7 @@ func (sl *FlatOmitPrefixStorageLayout) WithLogger(logger ocfllogger.OCFLLogger) 
 	return sl
 }
 
-func (sl *FlatOmitPrefixStorageLayout) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *FlatOmitPrefixStorageLayout) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.FlatOmitPrefixStorageLayoutConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal FlatOmitPrefixStorageLayoutConfig '%s'", string(data))
 	}
@@ -76,7 +76,7 @@ func (sl *FlatOmitPrefixStorageLayout) IsRegistered() bool {
 	return true
 }
 
-func (sl *FlatOmitPrefixStorageLayout) Stat(w io.Writer, statInfo []object.StatInfo) error {
+func (sl *FlatOmitPrefixStorageLayout) Stat(_ io.Writer, _ []object.StatInfo) error {
 	return nil
 }
 
@@ -91,7 +91,7 @@ func (sl *FlatOmitPrefixStorageLayout) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -103,7 +103,7 @@ func (sl *FlatOmitPrefixStorageLayout) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -116,7 +116,7 @@ func (sl *FlatOmitPrefixStorageLayout) WriteLayout(fsys appendfs.FS) error {
 	return nil
 }
 
-func (sl *FlatOmitPrefixStorageLayout) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *FlatOmitPrefixStorageLayout) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	last := strings.LastIndex(id, sl.Delimiter)
 	if last < 0 {
 		return id, nil

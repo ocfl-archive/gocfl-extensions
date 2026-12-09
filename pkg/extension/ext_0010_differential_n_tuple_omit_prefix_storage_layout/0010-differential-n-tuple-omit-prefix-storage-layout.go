@@ -47,7 +47,7 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) WithLogger(logger ocfllogge
 	return sl
 }
 
-func (sl *DifferentialNTupleOmitPrefixStorageLayout) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *DifferentialNTupleOmitPrefixStorageLayout) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.DifferentialNTupleOmitPrefixStorageLayoutConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal DifferentialNTupleOmitPrefixStorageLayoutConfig '%s'", string(data))
 	}
@@ -81,7 +81,7 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) IsRegistered() bool {
 	return true
 }
 
-func (sl *DifferentialNTupleOmitPrefixStorageLayout) Stat(w io.Writer, statInfo []object.StatInfo) error {
+func (sl *DifferentialNTupleOmitPrefixStorageLayout) Stat(_ io.Writer, _ []object.StatInfo) error {
 	return nil
 }
 
@@ -98,7 +98,7 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) WriteConfig(fsys appendfs.F
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -110,7 +110,7 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) WriteLayout(fsys appendfs.F
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -123,7 +123,7 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) WriteLayout(fsys appendfs.F
 	return nil
 }
 
-func (sl *DifferentialNTupleOmitPrefixStorageLayout) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *DifferentialNTupleOmitPrefixStorageLayout) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	/*
 		1. Remove the prefix, which is everything to the left of the right-most instance of the delimiter, as well as the delimiter.
 		   If there is no delimiter, the whole id is used; if the delimiter is found at the end, an error is thrown.

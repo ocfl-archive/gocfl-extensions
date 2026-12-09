@@ -28,21 +28,21 @@ func (li *LoggingIndexer) WithLogger(logger ocfllogger.OCFLLogger) extensiontype
 	return li
 }
 
-func (sl *LoggingIndexer) Load(jsontext.Value, fs.FS) error {
+func (li *LoggingIndexer) Load(jsontext.Value, fs.FS) error {
 	// no config file currently defined; placeholder to satisfy interface
 	return nil
 }
 
-func (sl *LoggingIndexer) Terminate() error {
+func (li *LoggingIndexer) Terminate() error {
 	return nil
 }
 
-func (sl *LoggingIndexer) GetConfig() any {
+func (li *LoggingIndexer) GetConfig() any {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (sl *LoggingIndexer) IsRegistered() bool {
+func (li *LoggingIndexer) IsRegistered() bool {
 	return false
 }
 
@@ -71,25 +71,26 @@ func (li *LoggingIndexer) Start() error {
 	li.metadata = map[string]any{}
 	return nil
 }
-func (li *LoggingIndexer) AddFile(fullpath url.URL) error {
+func (li *LoggingIndexer) AddFile(_ url.URL) error {
 	return nil
 }
 
-func (li *LoggingIndexer) MoveFile(fullpath url.URL) error {
-	return nil
-
-}
-
-func (li *LoggingIndexer) DeleteFile(fullpath url.URL) error {
+func (li *LoggingIndexer) MoveFile(_ url.URL) error {
 	return nil
 
 }
 
-func (li *LoggingIndexer) WriteLog(logfile io.Writer) error {
+func (li *LoggingIndexer) DeleteFile(_ url.URL) error {
+	return nil
+
+}
+
+func (li *LoggingIndexer) WriteLog(_ io.Writer) error {
 	return nil
 
 }
 
 var (
 	_ extensiontypes.Extension = &LoggingIndexer{}
+	_                          = NewLoggingIndexer
 )

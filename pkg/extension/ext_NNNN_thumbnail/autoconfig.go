@@ -10,33 +10,26 @@ import (
 	"strings"
 
 	"github.com/BurntSushi/toml"
-	configutil "github.com/je4/utils/v2/pkg/config"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	thumbnaildata "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail/data"
 	"github.com/ocfl-archive/gocfl/v3/pkg/util"
+	"go.ub.unibas.ch/config/pkg/types"
 )
-
-func quoteCmdArg(s string) string {
-	// Einfacher Ansatz für cmd.exe: Anführungszeichen um das Argument,
-	// innere Quotes verdoppeln.
-	s = strings.ReplaceAll(s, `"`, `""`)
-	return `"` + s + `"`
-}
 
 func quoteShellArg(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'"'"'`) + "'"
 }
 
-func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (configutil.MiniConfig, error) {
+func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, error) {
 	if len(scripts) == 0 {
 		logger.Info().Msg("thumbnail: no scripts to autoconfig - do nothing")
-		return configutil.MiniConfig{}, nil
+		return types.MiniConfig{}, nil
 	}
 	prgs := util.DetectPrg(logger)
 	if conf == nil {
 		conf = &ConfigThumbnail{}
 	}
-	miniConfig := configutil.MiniConfig{}
+	miniConfig := types.MiniConfig{}
 
 	if _, err := toml.Decode(thumbnaildata.ThumbnailConfigString, conf); err != nil {
 		logger.Fatal().Err(err).Msg("cannot decode internal:thumbnail/thumbnail.toml")
@@ -67,10 +60,10 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 	return miniConfig, nil
 }
 
-func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, configutil.MiniConfig, error) {
+func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, types.MiniConfig, error) {
 	prgs := util.DetectPrg(logger)
 	var scripts = map[string]string{}
-	miniConfig := configutil.MiniConfig{}
+	miniConfig := types.MiniConfig{}
 
 	//newConf := &config.Thumbnail{Function: map[string]*config.ThumbnailFunction{}}
 	if _, err := toml.Decode(thumbnaildata.ThumbnailConfigString, conf); err != nil {
@@ -150,3 +143,8 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 	}
 	return conf, miniConfig, nil
 }
+
+var (
+	_ = Autoconfig
+	_ = InitConfig
+)

@@ -56,14 +56,14 @@ func copyFile(srcFS, dstFS fs.FS, src, dest string) error {
 	if err != nil {
 		return err
 	}
-	defer sourceFile.Close()
+	defer func() { _ = sourceFile.Close() }()
 
 	// Zieldatei erstellen
 	destFile, err := writefs.Create(dstFS, dest)
 	if err != nil {
 		return err
 	}
-	defer destFile.Close()
+	defer func() { _ = destFile.Close() }()
 
 	// Inhalt kopieren
 	if _, err := io.Copy(destFile, sourceFile); err != nil {
@@ -72,12 +72,12 @@ func copyFile(srcFS, dstFS fs.FS, src, dest string) error {
 	return nil
 }
 
-type TestEnv struct {
+type Env struct {
 	ConfigFS fs.FS
 	Logger   ocfllogger.OCFLLogger
 }
 
-func SetupTestEnv(t *testing.T) *TestEnv {
+func SetupTestEnv(t *testing.T) *Env {
 	ctx := t.Context()
 	out := zerolog.ConsoleWriter{Out: os.Stderr}
 	zlogger := zerolog.New(out)
@@ -96,6 +96,9 @@ func SetupTestEnv(t *testing.T) *TestEnv {
 
 	vfs, err := vfsrw.NewFS(cfg, _zlogger)
 	require.NoError(t, err)
+	t.Cleanup(func() {
+		_ = vfs.Close()
+	})
 	extensionConfigFS, err := writefs.Sub(vfs, "vfs://extensionconfig")
 	require.NoError(t, err)
 	extensionManagerConfig := &extension.ManagerConfig{
@@ -115,7 +118,7 @@ func SetupTestEnv(t *testing.T) *TestEnv {
 	_, err = writefs.WriteFile(extensionConfigFS, path.Join(ext_initial.InitialName, "config.json"), data)
 	require.NoError(t, err)
 
-	return &TestEnv{
+	return &Env{
 		ConfigFS: extensionConfigFS,
 		Logger:   logger,
 	}
@@ -226,12 +229,12 @@ func SetupFullTestEnv(t *testing.T, extensionParams map[string]string, tempFS, s
 	// Reload read-only file system for storage root (as fs.FS)
 	// We use the original destFS here as it's fine for in-memory VFS.
 	// In real scenarios (ZIP), the file system would need to be reopened.
-	readSRFS_append, closer, err := appendfs.Sub(destFS, "vfs://testmem/storageroot")
+	readSRFSAppend, closer, err := appendfs.Sub(destFS, "vfs://testmem/storageroot")
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		_ = closer.Close()
 	})
-	readSRFS := fs.FS(readSRFS_append)
+	readSRFS := fs.FS(readSRFSAppend)
 
 	return &FullTestEnv{
 		DestFS:                      vfs,

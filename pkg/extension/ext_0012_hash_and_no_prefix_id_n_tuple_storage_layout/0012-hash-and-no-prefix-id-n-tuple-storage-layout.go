@@ -47,7 +47,7 @@ func (sl *StorageLayoutHashAndNoPrefixIdNTuple) WithLogger(logger ocfllogger.OCF
 	return sl
 }
 
-func (sl *StorageLayoutHashAndNoPrefixIdNTuple) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *StorageLayoutHashAndNoPrefixIdNTuple) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.StorageLayoutHashAndNoPrefixIdNTupleConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal StorageLayoutHashAndNoPrefixIdNTupleConfig '%s'", string(data))
 	}
@@ -102,7 +102,7 @@ func (sl *StorageLayoutHashAndNoPrefixIdNTuple) WriteConfig(fsys appendfs.FS) er
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.StorageLayoutHashAndNoPrefixIdNTupleConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -153,7 +153,7 @@ func getEncapsulationDirectory(objectIDWithNoPrefix string, digest string) strin
 	return encoded
 }
 
-func (sl *StorageLayoutHashAndNoPrefixIdNTuple) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *StorageLayoutHashAndNoPrefixIdNTuple) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	idNoPrefix := removePrefixes(id, sl.Delimiters)
 
 	h, err := checksum.GetHash(checksum.DigestAlgorithm(sl.DigestAlgorithm))

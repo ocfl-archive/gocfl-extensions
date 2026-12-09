@@ -43,7 +43,6 @@ import (
 )
 
 const ThumbnailName = "NNNN-thumbnail"
-const ThumbnailDescription = "preservation management - file thumbnail"
 
 //go:embed NNNN-thumbnail.md
 var ThumbnailDoc string
@@ -56,7 +55,7 @@ func init() {
 
 func Init(thumbnailConf *ConfigThumbnail, sourceFS fs.FS, logger ocfllogger.OCFLLogger) {
 	extension.RegisterExtensionObject(ThumbnailName, func() (extensiontypes.Extension, error) {
-		thumb, err := GetThumbnails(thumbnailConf)
+		thumb, err := getThumbnails(thumbnailConf)
 		if err != nil {
 			logger.Error().Err(err).Msg("cannot get thumbnails")
 			return nil, errors.Wrap(err, "cannot get thumbnails")
@@ -65,6 +64,8 @@ func Init(thumbnailConf *ConfigThumbnail, sourceFS fs.FS, logger ocfllogger.OCFL
 		return NewThumbnail(thumb), nil
 	}, nil, &ThumbnailDoc)
 }
+
+var _ = Init
 
 func NewThumbnail(thumb *engine) *Thumbnail {
 	config := &ThumbnailConfig{
@@ -122,7 +123,7 @@ type ThumbnailResult struct {
 	SourceName   []string `json:"sourceName,omitempty"`
 }
 
-// map pronom to thumbnail
+// ThumbnailMap maps pronom to thumbnail.
 type ThumbnailMap map[string]*ThumbnailTarget
 
 type Thumbnail struct {
@@ -146,7 +147,7 @@ func (thumb *Thumbnail) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.
 	return thumb
 }
 
-func (thumb *Thumbnail) Load(data jsontext.Value, extFS fs.FS) error {
+func (thumb *Thumbnail) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, thumb.ThumbnailConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal ThumbnailConfig '%s'", string(data))
 	}
@@ -185,7 +186,7 @@ func (thumb *Thumbnail) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, thumb.ThumbnailConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -325,7 +326,7 @@ func (thumb *Thumbnail) UpdateObjectAfter(obj object.VersionWriter) error {
 
 	// first get the metadata from the object
 	extractor := obj.GetObject().GetExtractor()
-	defer extractor.Close()
+	defer func() { _ = extractor.Close() }()
 	meta, err := extractor.GetMetadata()
 	if err != nil {
 		return errors.Wrapf(err, "cannot get metadata from object %s", obj.GetID())

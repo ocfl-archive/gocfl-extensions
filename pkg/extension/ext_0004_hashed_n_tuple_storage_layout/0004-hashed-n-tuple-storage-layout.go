@@ -53,7 +53,7 @@ func (sl *StorageLayoutHashedNTuple) WithLogger(logger ocfllogger.OCFLLogger) ex
 	return sl
 }
 
-func (sl *StorageLayoutHashedNTuple) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *StorageLayoutHashedNTuple) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.StorageLayoutHashedNTupleConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal StorageLayoutHashedNTupleConfig '%s'", string(data))
 	}
@@ -112,14 +112,14 @@ func (sl *StorageLayoutHashedNTuple) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.StorageLayoutHashedNTupleConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil
 }
 
-func (sl *StorageLayoutHashedNTuple) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *StorageLayoutHashedNTuple) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	sl.hash.Reset()
 	if _, err := sl.hash.Write([]byte(id)); err != nil {
 		return "", errors.Wrapf(err, "cannot hash %s", id)
@@ -146,7 +146,7 @@ func (sl *StorageLayoutHashedNTuple) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`

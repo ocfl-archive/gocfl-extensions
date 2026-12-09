@@ -20,7 +20,6 @@ import (
 )
 
 const DigestAlgorithmsName = "0001-digest-algorithms"
-const DigestAlgorithmsDescription = "controlled vocabulary of digest algorithm names that may be used to indicate the given algorithm in fixity blocks of OCFL Objects"
 
 //go:embed 0001-digest-algorithms.md
 var DigestAlgorithmsDoc string
@@ -66,7 +65,7 @@ func (sl *DigestAlgorithms) WithLogger(logger ocfllogger.OCFLLogger) extension.E
 	return sl
 }
 
-func (sl *DigestAlgorithms) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *DigestAlgorithms) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.DigestAlgorithmsConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal DigestAlgorithmsConfig0001 '%s'", string(data))
 	}
@@ -100,7 +99,7 @@ func (sl *DigestAlgorithms) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}

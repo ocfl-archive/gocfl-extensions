@@ -83,7 +83,7 @@ func ReadJsonL(extensionName string, fsys fs.FS, obj object.Object, version *inv
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open '%v/%s'", fsys, targetname)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	switch compress {
 	case "brotli":
 		reader = brotli.NewReader(f)
@@ -93,7 +93,7 @@ func ReadJsonL(extensionName string, fsys fs.FS, obj object.Object, version *inv
 			return nil, errors.Wrapf(err, "cannot open gzip reader on '%s'", targetname)
 		}
 		reader = r
-		defer r.Close()
+		defer func() { _ = r.Close() }()
 	case "none":
 		reader = f
 	}
@@ -118,11 +118,11 @@ func WriteJsonL(extensionName string, versionWriter object.VersionWriter, name s
 		brotliReader := brotli.NewReader(bufReader)
 		pr, pw := io.Pipe()
 		go func() {
-			defer pw.Close()
+			defer func() { _ = pw.Close() }()
 			gzipWriter := gzip.NewWriter(pw)
-			defer gzipWriter.Close()
+			defer func() { _ = gzipWriter.Close() }()
 			if _, err := io.Copy(gzipWriter, brotliReader); err != nil {
-				pw.CloseWithError(errors.Wrapf(err, "error on gzip compressor"))
+				_ = pw.CloseWithError(errors.Wrapf(err, "error on gzip compressor"))
 			}
 		}()
 		reader = pr
@@ -157,7 +157,7 @@ func WriteJsonL(extensionName string, versionWriter object.VersionWriter, name s
 		if err != nil {
 			return errors.Wrapf(err, "cannot create '%v/%s'", fsys, targetname)
 		}
-		defer fp.Close()
+		defer func() { _ = fp.Close() }()
 		if _, err := io.Copy(fp, reader); err != nil {
 			return errors.Wrapf(err, "cannot write '%v/%s'", fsys, targetname)
 		}

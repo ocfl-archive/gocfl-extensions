@@ -39,11 +39,11 @@ func TestMetaFile_AddObject(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if path.Base(r.URL.Path) == "hello.txt" {
-			fmt.Fprint(w, "Hello World!")
+			_, _ = fmt.Fprint(w, "Hello World!")
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, infoContent)
+		_, _ = fmt.Fprint(w, infoContent)
 	}))
 	defer server.Close()
 

@@ -25,7 +25,6 @@ import (
 )
 
 const ContentSubPathName = "NNNN-content-subpath"
-const ContentSubPathDescription = "prepend a path inside the version content"
 
 //go:embed NNNN-content-subpath.md
 var ContentSubPathDoc string
@@ -77,7 +76,7 @@ func (sl *ContentSubPath) WithLogger(logger ocfllogger.OCFLLogger) extensiontype
 	return sl
 }
 
-func (sl *ContentSubPath) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *ContentSubPath) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.ContentSubPathConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal ContentSubPathConfig '%s'", string(data))
 	}
@@ -91,7 +90,7 @@ func (sl *ContentSubPath) Terminate() error {
 	return nil
 }
 
-func (sl *ContentSubPath) GetMetadata(fsys fs.FS, obj object.Object) (map[string]any, error) {
+func (sl *ContentSubPath) GetMetadata(_ fs.FS, obj object.Object) (map[string]any, error) {
 	result := map[string]any{"": sl.Paths}
 	paths := map[string]string{}
 	for name, val := range sl.Paths {
@@ -148,7 +147,7 @@ func (sl *ContentSubPath) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.ContentSubPathConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}

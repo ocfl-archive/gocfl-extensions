@@ -45,7 +45,7 @@ func NewDirectPathLayout() (extension.Extension, error) {
 	return sl, nil
 }
 
-func (sl *DirectPathLayout) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *DirectPathLayout) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.DirectPathLayoutConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal DirectPathLayoutConfig '%s'", string(data))
 	}
@@ -69,7 +69,7 @@ func (sl *DirectPathLayout) Terminate() error {
 	return nil
 }
 
-func (sl *DirectPathLayout) SetParams(params map[string]string) error {
+func (sl *DirectPathLayout) SetParams(map[string]string) error {
 	return nil
 }
 
@@ -85,7 +85,7 @@ func (sl *DirectPathLayout) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -103,14 +103,14 @@ func (sl *DirectPathLayout) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil
 }
 
-func (sl *DirectPathLayout) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *DirectPathLayout) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	return id, nil
 }
 

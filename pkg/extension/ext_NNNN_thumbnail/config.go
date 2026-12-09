@@ -1,14 +1,14 @@
 package ext_NNNN_thumbnail
 
-import configutil "github.com/je4/utils/v2/pkg/config"
+import "go.ub.unibas.ch/config/pkg/types"
 
 type ConfigThumbnailFunction struct {
-	ID      string              `toml:"id"`
-	Title   string              `toml:"title"`
-	Command string              `toml:"command"`
-	Timeout configutil.Duration `toml:"timeout"`
-	Pronoms []string            `toml:"pronoms"`
-	Mime    []string            `toml:"mime"`
+	ID      string         `toml:"id"`
+	Title   string         `toml:"title"`
+	Command string         `toml:"command"`
+	Timeout types.Duration `toml:"timeout"`
+	Pronoms []string       `toml:"pronoms"`
+	Mime    []string       `toml:"mime"`
 }
 
 type ConfigThumbnail struct {

@@ -41,9 +41,9 @@ func TestNewStorageLayoutFlatDirect(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.id, func(t *testing.T) {
-			path, err := sl.BuildStorageRootPath(nil, tc.id)
+			p, err := sl.BuildStorageRootPath(nil, tc.id)
 			require.NoError(t, err)
-			require.Equal(t, tc.path, path)
+			require.Equal(t, tc.path, p)
 		})
 	}
 }

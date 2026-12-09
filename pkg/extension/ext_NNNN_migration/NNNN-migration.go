@@ -32,7 +32,6 @@ import (
 )
 
 const MigrationName = "NNNN-migration"
-const MigrationDescription = "preservation management - file migration"
 
 //go:embed NNNN-migration.md
 var MigrationDoc string
@@ -45,7 +44,7 @@ func init() {
 
 func Init(migrationConf *ConfigMigration, sourceFS fs.FS, logger ocfllogger.OCFLLogger) {
 	extension.RegisterExtensionObject(MigrationName, func() (extensiontypes.Extension, error) {
-		mig, err := GetMigrations(migrationConf)
+		mig, err := getMigrations(migrationConf)
 		if err != nil {
 			return nil, errors.Wrap(err, "cannot get migrations")
 		}
@@ -53,6 +52,9 @@ func Init(migrationConf *ConfigMigration, sourceFS fs.FS, logger ocfllogger.OCFL
 		return NewMigration(mig).WithLogger(logger), nil
 	}, nil, &MigrationDoc)
 }
+
+var _ = Init
+
 func NewMigration(mig *migration) *Migration {
 	config := &MigrationConfig{
 		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: MigrationName},
@@ -97,10 +99,10 @@ type migrationLine struct {
 	Migration *MigrationResult `json:"migration"`
 }
 
-// map pronom to migration
+// MigrationMap maps pronom to migration.
 type MigrationMap map[string]*MigrationTarget
 
-// map checksum to migration
+// MigrationFiles maps checksum to migration.
 type MigrationFiles map[string]*MigrationTarget
 
 type Migration struct {
@@ -124,7 +126,7 @@ func (mi *Migration) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Ext
 	return mi
 }
 
-func (mi *Migration) Load(data jsontext.Value, extFS fs.FS) error {
+func (mi *Migration) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, mi.MigrationConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal MigrationConfig '%s'", string(data))
 	}
@@ -189,7 +191,7 @@ func (mi *Migration) UpdateObjectAfter(obj object.VersionWriter) error {
 
 	// first get the metadata from the object
 	extractor := obj.GetObject().GetExtractor()
-	defer extractor.Close()
+	defer func() { _ = extractor.Close() }()
 	meta, err := extractor.GetMetadata()
 	if err != nil {
 		return errors.Wrapf(err, "cannot get metadata from object %s", obj.GetID())
