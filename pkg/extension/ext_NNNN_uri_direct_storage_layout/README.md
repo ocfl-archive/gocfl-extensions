@@ -47,52 +47,6 @@ Because the object marker `__object__` sits at the leaf level, `a` becomes a pla
 
 ## How It Works
 
-### Architecture & Storage Hierarchy
-
-```mermaid
-graph TD
-    subgraph StorageRoot["OCFL Storage Root"]
-        LayoutJson["ocfl_layout.json"]
-        ExtDir["extensions/NNNN-uri-direct-storage-layout/config.json"]
-
-        subgraph HTTPS["https_example.com/"]
-            A_dir["a/"]
-            B_dir["b/"]
-            Obj1["__object__/ (Object: https://example.com/a)"]
-            Obj2["__object__/ (Object: https://example.com/a/b)"]
-        end
-
-        subgraph ARCP["arcp_name_corpus-a/"]
-            ArcpObj1["__object__/ (Object: arcp://name,corpus-a)"]
-            Item1["item-1/"]
-            ArcpObj2["__object__/ (Object: arcp://name,corpus-a/item-1)"]
-        end
-
-        subgraph URN["urn/"]
-            ISBN["isbn:9780141036144/"]
-            UrnObj["__object__/ (Object: urn:isbn:9780141036144)"]
-        end
-    end
-
-    StorageRoot --> LayoutJson
-    StorageRoot --> ExtDir
-    StorageRoot --> HTTPS
-    StorageRoot --> ARCP
-    StorageRoot --> URN
-
-    HTTPS --> A_dir
-    A_dir --> Obj1
-    A_dir --> B_dir
-    B_dir --> Obj2
-
-    ARCP --> ArcpObj1
-    ARCP --> Item1
-    Item1 --> ArcpObj2
-
-    URN --> ISBN
-    ISBN --> UrnObj
-```
-
 ### Mapping Flowchart
 
 ```mermaid
