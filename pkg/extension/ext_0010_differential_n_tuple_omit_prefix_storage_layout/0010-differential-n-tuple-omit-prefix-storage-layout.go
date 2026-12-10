@@ -33,7 +33,7 @@ func init() {
 
 func NewDifferentialNTupleOmitPrefixStorageLayout() (extensiontypes.Extension, error) {
 	config := &DifferentialNTupleOmitPrefixStorageLayoutConfig{
-		ExtensionConfig:            &extensiontypes.ExtensionConfig{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
+		Config:                     &extensiontypes.Config{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
 		Delimiter:                  ":",
 		TupleSegmentSizes:          []int{2, 3, 2, 4},
 		FullIdentifierAsObjectRoot: false,
@@ -58,7 +58,7 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) Load(data jsontext.Value, _
 }
 
 type DifferentialNTupleOmitPrefixStorageLayoutConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	Delimiter                  string `json:"delimiter"`
 	TupleSegmentSizes          []int  `json:"tupleSegmentSizes"`
 	FullIdentifierAsObjectRoot bool   `json:"fullIdentifierAsObjectRoot"`
@@ -99,7 +99,7 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) WriteConfig(fsys appendfs.F
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer func() { _ = configWriter.Close() }()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.DifferentialNTupleOmitPrefixStorageLayoutConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil

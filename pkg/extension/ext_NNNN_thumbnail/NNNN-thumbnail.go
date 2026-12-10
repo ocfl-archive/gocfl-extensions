@@ -33,13 +33,13 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
-	"golang.org/x/exp/slices"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/riff"
 	_ "golang.org/x/image/tiff"
 	_ "golang.org/x/image/vp8"
 	_ "golang.org/x/image/vp8l"
 	_ "golang.org/x/image/webp"
+	"slices"
 )
 
 const ThumbnailName = "NNNN-thumbnail"
@@ -69,7 +69,7 @@ var _ = Init
 
 func NewThumbnail(thumb *engine) *Thumbnail {
 	config := &ThumbnailConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: ThumbnailName},
+		Config:          &extensiontypes.Config{ExtensionName: ThumbnailName},
 		StorageType:     "extension",
 		StorageName:     "data",
 		Ext:             "png",
@@ -94,7 +94,7 @@ func NewThumbnail(thumb *engine) *Thumbnail {
 }
 
 type ThumbnailConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	Compress        string `json:"compress"`
 	ShortFilename   bool   `json:"shortFilename"`
 	Ext             string `json:"ext"`

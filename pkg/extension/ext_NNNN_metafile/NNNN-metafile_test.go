@@ -51,12 +51,12 @@ func TestMetaFile_AddObject(t *testing.T) {
 	configFS, err := aferoFS.NewFS(afero.NewMemMapFs(), logger)
 	require.NoError(t, err)
 	metafileConfig := &MetaFileConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: MetaFileName},
-		StorageType:     "extension",
-		StorageName:     "",
-		MetaName:        "info.json",
-		MetaSchema:      "gocfl-info-1.0.json",
-		MetaSchemaUrl:   "https://raw.githubusercontent.com/ocfl-archive/gocfl/main/gocfl-info-1.0.json",
+		Config:        &extension.Config{ExtensionName: MetaFileName},
+		StorageType:   "extension",
+		StorageName:   "",
+		MetaName:      "info.json",
+		MetaSchema:    "gocfl-info-1.0.json",
+		MetaSchemaUrl: "https://raw.githubusercontent.com/ocfl-archive/gocfl/main/gocfl-info-1.0.json",
 	}
 	metafileConfigData, _ := json.Marshal(metafileConfig, jsontext.WithIndent("  "))
 	_, err = writefs.WriteFile(configFS, path.Join("extensions", MetaFileName, "config.json"), metafileConfigData)

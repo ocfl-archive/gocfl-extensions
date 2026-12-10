@@ -47,7 +47,7 @@ func TestNewStorageLayoutHashAndIdNTuple(t *testing.T) {
 
 	// Example 1: Default configuration
 	runTest("Example1_Default", &StorageLayoutHashAndIdNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashAndIdNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashAndIdNTupleName},
 		DigestAlgorithm: "sha256",
 		TupleSize:       3,
 		NumberOfTuples:  3,
@@ -58,7 +58,7 @@ func TestNewStorageLayoutHashAndIdNTuple(t *testing.T) {
 
 	// Example 2: MD5, 2/15
 	runTest("Example2_MD5", &StorageLayoutHashAndIdNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashAndIdNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashAndIdNTupleName},
 		DigestAlgorithm: "md5",
 		TupleSize:       2,
 		NumberOfTuples:  15,
@@ -69,7 +69,7 @@ func TestNewStorageLayoutHashAndIdNTuple(t *testing.T) {
 
 	// Example 3: Edge case 0/0
 	runTest("Example3_EdgeCase", &StorageLayoutHashAndIdNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashAndIdNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashAndIdNTupleName},
 		DigestAlgorithm: "sha256",
 		TupleSize:       0,
 		NumberOfTuples:  0,
@@ -82,7 +82,7 @@ func TestNewStorageLayoutHashAndIdNTuple(t *testing.T) {
 	longID101 := "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghija"
 	longID101Digest := "5cc73e648fbcff136510e330871180922ddacf193b68fdeff855683a01464220"
 	runTest("LongID", &StorageLayoutHashAndIdNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashAndIdNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashAndIdNTupleName},
 		DigestAlgorithm: "sha256",
 		TupleSize:       3,
 		NumberOfTuples:  3,

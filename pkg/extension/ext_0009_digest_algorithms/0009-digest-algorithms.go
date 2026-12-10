@@ -37,7 +37,7 @@ var algorithms = []checksum.DigestAlgorithm{
 
 func NewDigestAlgorithms() (extension.Extension, error) {
 	var config = &ext_0001_digest_algorithms.DigestAlgorithmsConfig{
-		ExtensionConfig: &extension.ExtensionConfig{
+		Config: &extension.Config{
 			ExtensionName: DigestAlgorithmsName,
 		},
 	}

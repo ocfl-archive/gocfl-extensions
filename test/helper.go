@@ -82,7 +82,7 @@ func SetupTestEnv(t *testing.T) *Env {
 	out := zerolog.ConsoleWriter{Out: os.Stderr}
 	zlogger := zerolog.New(out)
 	var _zlogger zLogger.ZLogger = &zlogger
-	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.Version1_1, nil)
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.V11, nil)
 
 	cfg := vfsrw.Config{
 		"extensionconfig": &vfsrw.VFS{
@@ -102,17 +102,17 @@ func SetupTestEnv(t *testing.T) *Env {
 	extensionConfigFS, err := writefs.Sub(vfs, "vfs://extensionconfig")
 	require.NoError(t, err)
 	extensionManagerConfig := &extension.ManagerConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: ext_NNNN_gocfl_extension_manager.GOCFLExtensionManagerName},
-		Sort:            nil,
-		Exclusion:       nil,
+		Config:    &extension.Config{ExtensionName: ext_NNNN_gocfl_extension_manager.GOCFLExtensionManagerName},
+		Sort:      nil,
+		Exclusion: nil,
 	}
 	data, _ := json.Marshal(extensionManagerConfig, jsontext.WithIndent("  "))
 	_, err = writefs.WriteFile(extensionConfigFS, path.Join(ext_NNNN_gocfl_extension_manager.GOCFLExtensionManagerName, "config.json"), data)
 	require.NoError(t, err)
 
 	initialConfig := ext_initial.InitialConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: ext_initial.InitialName},
-		Extension:       ext_NNNN_gocfl_extension_manager.GOCFLExtensionManagerName,
+		Config:    &extension.Config{ExtensionName: ext_initial.InitialName},
+		Extension: ext_NNNN_gocfl_extension_manager.GOCFLExtensionManagerName,
 	}
 	data, _ = json.Marshal(initialConfig, jsontext.WithIndent("  "))
 	_, err = writefs.WriteFile(extensionConfigFS, path.Join(ext_initial.InitialName, "config.json"), data)
@@ -143,7 +143,7 @@ func SetupFullTestEnv(t *testing.T, extensionParams map[string]string, tempFS, s
 	out := zerolog.ConsoleWriter{Out: os.Stderr}
 	zlogger := zerolog.New(out)
 	var _zlogger zLogger.ZLogger = &zlogger
-	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.Version1_1, nil)
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.V11, nil)
 
 	// In-memory VFS configuration (afero mem://)
 	cfg := vfsrw.Config{
@@ -210,7 +210,7 @@ func SetupFullTestEnv(t *testing.T, extensionParams map[string]string, tempFS, s
 	t.Cleanup(func() {
 		_ = closer.Close()
 	})
-	ocflVer := version.Version1_1
+	ocflVer := version.V11
 
 	// Initialize extension factory and managers
 	storageRootExtManager, _, err := ocfl.SetupExtensionManager[storageroot.ExtensionManager](extensionParams, storageRootExtensionFS, logger)
@@ -258,7 +258,7 @@ func CreateTestObject(t *testing.T, env *FullTestEnv, objID string) (object.Obje
 		_ = closer.Close()
 	})
 
-	obj, err := ocfl.InitObject(t.Context(), objFS, nil, version.Version1_1, objID, checksum.DigestSHA512, nil, env.OCFLLogger)
+	obj, err := ocfl.InitObject(t.Context(), objFS, nil, version.V11, objID, checksum.DigestSHA512, nil, env.OCFLLogger)
 	require.NoError(t, err)
 
 	if env.ObjectExtensionManager != nil {

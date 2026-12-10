@@ -55,10 +55,10 @@ func TestROCrate_AddObject(t *testing.T) {
 	require.NoError(t, err)
 
 	rcConfig := &ROCrateFileConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: ROCrateFileName},
-		StorageType:     "extension",
-		StorageName:     "",
-		MetaName:        "info.json",
+		Config:      &extension.Config{ExtensionName: ROCrateFileName},
+		StorageType: "extension",
+		StorageName: "",
+		MetaName:    "info.json",
 	}
 	rcConfigData, err := json.Marshal(rcConfig, jsontext.WithIndent("  "))
 	require.NoError(t, err)

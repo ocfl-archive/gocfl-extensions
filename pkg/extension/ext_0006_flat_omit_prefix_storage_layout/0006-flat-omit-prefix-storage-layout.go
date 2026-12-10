@@ -33,8 +33,8 @@ func init() {
 
 func NewFlatOmitPrefixStorageLayout() (extensiontypes.Extension, error) {
 	config := &FlatOmitPrefixStorageLayoutConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: FlatOmitPrefixStorageLayoutName},
-		Delimiter:       ":",
+		Config:    &extensiontypes.Config{ExtensionName: FlatOmitPrefixStorageLayoutName},
+		Delimiter: ":",
 	}
 	sl := &FlatOmitPrefixStorageLayout{FlatOmitPrefixStorageLayoutConfig: config}
 	return sl, nil
@@ -56,7 +56,7 @@ func (sl *FlatOmitPrefixStorageLayout) Load(data jsontext.Value, _ fs.FS) error 
 }
 
 type FlatOmitPrefixStorageLayoutConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	Delimiter string `json:"delimiter"`
 }
 type FlatOmitPrefixStorageLayout struct {
@@ -92,7 +92,7 @@ func (sl *FlatOmitPrefixStorageLayout) WriteConfig(fsys appendfs.FS) error {
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer func() { _ = configWriter.Close() }()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.FlatOmitPrefixStorageLayoutConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil

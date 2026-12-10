@@ -47,8 +47,8 @@ func TestNewFlatOmitPrefixStorageLayout(t *testing.T) {
 
 	// Example 1: delimiter ":"
 	runTest("Example1", &FlatOmitPrefixStorageLayoutConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: FlatOmitPrefixStorageLayoutName},
-		Delimiter:       ":",
+		Config:    &extension.Config{ExtensionName: FlatOmitPrefixStorageLayoutName},
+		Delimiter: ":",
 	}, []testCase{
 		{"namespace:12887296", "12887296"},
 		{"urn:uuid:6e8bc430-9c3a-11d9-9669-0800200c9a66", "6e8bc430-9c3a-11d9-9669-0800200c9a66"},
@@ -56,8 +56,8 @@ func TestNewFlatOmitPrefixStorageLayout(t *testing.T) {
 
 	// Example 2: delimiter "edu/"
 	runTest("Example2", &FlatOmitPrefixStorageLayoutConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: FlatOmitPrefixStorageLayoutName},
-		Delimiter:       "edu/",
+		Config:    &extension.Config{ExtensionName: FlatOmitPrefixStorageLayoutName},
+		Delimiter: "edu/",
 	}, []testCase{
 		{"https://institution.edu/3448793", "3448793"},
 		{"https://institution.edu/abc/edu/f8.05v", "f8.05v"},
@@ -65,8 +65,8 @@ func TestNewFlatOmitPrefixStorageLayout(t *testing.T) {
 
 	// Example 3: delimiter "info:"
 	runTest("Example3", &FlatOmitPrefixStorageLayoutConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: FlatOmitPrefixStorageLayoutName},
-		Delimiter:       "info:",
+		Config:    &extension.Config{ExtensionName: FlatOmitPrefixStorageLayoutName},
+		Delimiter: "info:",
 	}, []testCase{
 		{"info:fedora/object-01", "fedora/object-01"},
 		{"https://example.org/info:/12345/x54xz321/s3/f8.05v", "/12345/x54xz321/s3/f8.05v"},
@@ -74,8 +74,8 @@ func TestNewFlatOmitPrefixStorageLayout(t *testing.T) {
 
 	// Additional Test: No delimiter present
 	runTest("NoDelimiter", &FlatOmitPrefixStorageLayoutConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: FlatOmitPrefixStorageLayoutName},
-		Delimiter:       ":",
+		Config:    &extension.Config{ExtensionName: FlatOmitPrefixStorageLayoutName},
+		Delimiter: ":",
 	}, []testCase{
 		{"object-01", "object-01"},
 	})

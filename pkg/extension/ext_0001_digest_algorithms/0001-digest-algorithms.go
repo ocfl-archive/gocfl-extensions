@@ -42,7 +42,7 @@ var algorithms = []checksum.DigestAlgorithm{
 
 func NewDigestAlgorithms() (extension.Extension, error) {
 	var config = &DigestAlgorithmsConfig{
-		ExtensionConfig: &extension.ExtensionConfig{
+		Config: &extension.Config{
 			ExtensionName: DigestAlgorithmsName,
 		},
 	}
@@ -53,7 +53,7 @@ func NewDigestAlgorithms() (extension.Extension, error) {
 }
 
 type DigestAlgorithmsConfig struct {
-	*extension.ExtensionConfig
+	*extension.Config
 }
 type DigestAlgorithms struct {
 	*DigestAlgorithmsConfig
@@ -100,7 +100,7 @@ func (sl *DigestAlgorithms) WriteConfig(fsys appendfs.FS) error {
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer func() { _ = configWriter.Close() }()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.DigestAlgorithmsConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil

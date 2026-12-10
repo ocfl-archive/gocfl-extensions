@@ -29,7 +29,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/v3/pkg/util"
 	"github.com/santhosh-tekuri/jsonschema/v5"
 	"go.yaml.in/yaml/v3"
 )
@@ -74,7 +73,7 @@ func GetMetaFileParams() ([]*extension.ExternalParam, error) {
 
 func NewMetaFile(fSys fs.FS, logger ocfllogger.OCFLLogger) (extensiontypes.Extension, error) {
 	var config = &MetaFileConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{
+		Config: &extensiontypes.Config{
 			ExtensionName: MetaFileName,
 		},
 	}
@@ -89,7 +88,7 @@ func NewMetaFile(fSys fs.FS, logger ocfllogger.OCFLLogger) (extensiontypes.Exten
 }
 
 type MetaFileConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	StorageType   string `json:"storageType"`
 	StorageName   string `json:"storageName"`
 	MetaName      string `json:"name,omitempty"`
@@ -263,7 +262,7 @@ func (sl *MetaFile) UpdateObjectBefore(obj object.VersionWriter) error {
 	var err error
 	if sl.metadataSource == nil {
 		// only a problem, if first version
-		if len(util.SeqToSlice(inv.GetVersions().GetVersionNumbers())) < 2 {
+		if len(slices.Collect(inv.GetVersions().GetVersionNumbers())) < 2 {
 			return errors.New("no metadata source configured")
 		}
 		return nil

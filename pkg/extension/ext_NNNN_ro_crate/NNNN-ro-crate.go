@@ -107,7 +107,7 @@ func GetROCrateParams() ([]*extension.ExternalParam, error) {
 
 // ROCrateFileConfig contains the serializable configuration of the extension.
 type ROCrateFileConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	StorageType string `json:"storageType"`
 	StorageName string `json:"storageName"`
 	MetaName    string `json:"metaFileName,omitempty"`
@@ -134,7 +134,7 @@ type ROCrateFile struct {
 // NewROCrate creates a new ROCrateFile instance.
 func NewROCrate(fSys fs.FS, logger ocfllogger.OCFLLogger) (*ROCrateFile, error) {
 	var config = &ROCrateFileConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{
+		Config: &extensiontypes.Config{
 			ExtensionName: ROCrateFileName,
 		},
 		StorageType: "extension",

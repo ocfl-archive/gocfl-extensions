@@ -17,7 +17,7 @@ import (
 func TestNewStorageLayoutFlatDirect(t *testing.T) {
 	env := test.SetupTestEnv(t)
 	storageLayoutConfig := &StorageLayoutFlatDirectConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutFlatDirectName},
+		Config: &extension.Config{ExtensionName: StorageLayoutFlatDirectName},
 	}
 	data, _ := json.Marshal(storageLayoutConfig, jsontext.WithIndent("  "))
 	_, err := writefs.WriteFile(env.ConfigFS, path.Join(StorageLayoutFlatDirectName, "config.json"), data)

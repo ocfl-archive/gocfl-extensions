@@ -34,7 +34,7 @@ func init() {
 
 func NewStorageLayoutHashedNTuple() (extensiontypes.Extension, error) {
 	config := &StorageLayoutHashedNTupleConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: StorageLayoutHashedNTupleName},
+		Config:          &extensiontypes.Config{ExtensionName: StorageLayoutHashedNTupleName},
 		DigestAlgorithm: string(checksum.DigestSHA512),
 		TupleSize:       0,
 		NumberOfTuples:  0,
@@ -76,7 +76,7 @@ func (sl *StorageLayoutHashedNTuple) Load(data jsontext.Value, _ fs.FS) error {
 }
 
 type StorageLayoutHashedNTupleConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	DigestAlgorithm string `json:"digestAlgorithm"`
 	TupleSize       int    `json:"tupleSize"`
 	NumberOfTuples  int    `json:"numberOfTuples"`

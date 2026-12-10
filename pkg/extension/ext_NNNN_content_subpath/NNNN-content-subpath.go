@@ -47,8 +47,8 @@ func GetContentSubPathParams() ([]*extension.ExternalParam, error) {
 
 func NewContentSubPath() (extensiontypes.Extension, error) {
 	var config = &ContentSubPathConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: ContentSubPathName},
-		Paths:           map[string]ContentSubPathEntry{},
+		Config: &extensiontypes.Config{ExtensionName: ContentSubPathName},
+		Paths:  map[string]ContentSubPathEntry{},
 	}
 	sl := &ContentSubPath{
 		ContentSubPathConfig: config,
@@ -62,7 +62,7 @@ type ContentSubPathEntry struct {
 }
 
 type ContentSubPathConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	Paths map[string]ContentSubPathEntry `json:"subPath"`
 }
 type ContentSubPath struct {

@@ -49,7 +49,7 @@ func reverse(s string) string {
 
 func NewNTupleOmitPrefixStorageLayout() (extensiontypes.Extension, error) {
 	config := &NTupleOmitPrefixStorageLayoutConfig{
-		ExtensionConfig:   &extensiontypes.ExtensionConfig{ExtensionName: NTupleOmitPrefixStorageLayoutName},
+		Config:            &extensiontypes.Config{ExtensionName: NTupleOmitPrefixStorageLayoutName},
 		Delimiter:         ":",
 		TupleSize:         0,
 		NumberOfTuples:    0,
@@ -86,7 +86,7 @@ func (sl *NTupleOmitPrefixStorageLayout) Load(data jsontext.Value, _ fs.FS) erro
 }
 
 type NTupleOmitPrefixStorageLayoutConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	Delimiter         string `json:"delimiter"`
 	TupleSize         int    `json:"tupleSize"`
 	NumberOfTuples    int    `json:"numberOfTuples"`
@@ -127,7 +127,7 @@ func (sl *NTupleOmitPrefixStorageLayout) WriteConfig(fsys appendfs.FS) error {
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer func() { _ = configWriter.Close() }()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.NTupleOmitPrefixStorageLayoutConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil

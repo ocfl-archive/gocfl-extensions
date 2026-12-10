@@ -47,7 +47,7 @@ func TestNewStorageLayoutHashedNTuple(t *testing.T) {
 
 	// Example 1: Default configuration
 	runTest("Example1_Default", &StorageLayoutHashedNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashedNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashedNTupleName},
 		DigestAlgorithm: "sha256",
 		TupleSize:       3,
 		NumberOfTuples:  3,
@@ -59,7 +59,7 @@ func TestNewStorageLayoutHashedNTuple(t *testing.T) {
 
 	// Example 2: MD5, 2/15, shortObjectRoot: true
 	runTest("Example2_MD5_Short", &StorageLayoutHashedNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashedNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashedNTupleName},
 		DigestAlgorithm: "md5",
 		TupleSize:       2,
 		NumberOfTuples:  15,
@@ -71,7 +71,7 @@ func TestNewStorageLayoutHashedNTuple(t *testing.T) {
 
 	// Example 3: Edge case 0/0
 	runTest("Example3_EdgeCase", &StorageLayoutHashedNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashedNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashedNTupleName},
 		DigestAlgorithm: "sha256",
 		TupleSize:       0,
 		NumberOfTuples:  0,

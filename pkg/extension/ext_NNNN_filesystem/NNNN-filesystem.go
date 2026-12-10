@@ -26,7 +26,7 @@ import (
 	inventorytypes "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"golang.org/x/exp/slices"
+	"slices"
 )
 
 const FilesystemName = "NNNN-filesystem"
@@ -40,11 +40,11 @@ func init() {
 
 func NewFilesystem() (extensiontypes.Extension, error) {
 	config := &FilesystemConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: FilesystemName},
-		Folders:         "",
-		StorageType:     "",
-		StorageName:     "",
-		Compress:        "none",
+		Config:      &extensiontypes.Config{ExtensionName: FilesystemName},
+		Folders:     "",
+		StorageType: "",
+		StorageName: "",
+		Compress:    "none",
 	}
 	sl := &Filesystem{
 		FilesystemConfig: config,
@@ -72,7 +72,7 @@ type FileSystemLine struct {
 }
 
 type FilesystemConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	Folders     string `json:"folders"`
 	StorageType string `json:"storageType"`
 	StorageName string `json:"storageName"`

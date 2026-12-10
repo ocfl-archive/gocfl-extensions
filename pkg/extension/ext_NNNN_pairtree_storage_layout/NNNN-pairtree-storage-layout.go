@@ -105,7 +105,7 @@ func (sl *StorageLayoutPairTree) WriteLayout(fsys appendfs.FS) error {
 func (sl *StorageLayoutPairTree) SetFS(fsys fs.FS, create bool) {}
 
 type StorageLayoutPairTreeConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	UriBase         string `json:"uriBase"`
 	StoreDir        string `json:"storeDir"`
 	ShortyLength    int    `json:"shortyLength"`
@@ -114,7 +114,7 @@ type StorageLayoutPairTreeConfig struct {
 
 func NewStorageLayoutPairTree() (extensiontypes.Extension, error) {
 	config := &StorageLayoutPairTreeConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: StorageLayoutPairTreeName},
+		Config:          &extensiontypes.Config{ExtensionName: StorageLayoutPairTreeName},
 		ShortyLength:    2,
 		DigestAlgorithm: string(checksum.DigestSHA512),
 	}
@@ -138,7 +138,7 @@ func (sl *StorageLayoutPairTree) WriteConfig(fsys appendfs.FS) error {
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer configWriter.Close()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.StorageLayoutPairTreeConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil

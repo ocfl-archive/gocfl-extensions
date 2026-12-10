@@ -25,7 +25,7 @@ func init() {
 }
 
 type DirectPathLayoutConfig struct {
-	*extension.ExtensionConfig
+	*extension.Config
 }
 
 type DirectPathLayout struct {
@@ -35,7 +35,7 @@ type DirectPathLayout struct {
 
 func NewDirectPathLayout() (extension.Extension, error) {
 	var config = &DirectPathLayoutConfig{
-		ExtensionConfig: &extension.ExtensionConfig{
+		Config: &extension.Config{
 			ExtensionName: DirectPathLayoutName,
 		},
 	}
@@ -104,7 +104,7 @@ func (sl *DirectPathLayout) WriteConfig(fsys appendfs.FS) error {
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer func() { _ = configWriter.Close() }()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.DirectPathLayoutConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil

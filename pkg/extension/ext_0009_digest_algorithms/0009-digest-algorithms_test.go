@@ -18,7 +18,7 @@ import (
 func TestNewDigestAlgorithms(t *testing.T) {
 	env := test.SetupTestEnv(t)
 	digestAlgorithmsConfig := &ext_0001_digest_algorithms.DigestAlgorithmsConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: DigestAlgorithmsName},
+		Config: &extension.Config{ExtensionName: DigestAlgorithmsName},
 	}
 	data, err := json.Marshal(digestAlgorithmsConfig, jsontext.WithIndent("  "))
 	require.NoError(t, err)

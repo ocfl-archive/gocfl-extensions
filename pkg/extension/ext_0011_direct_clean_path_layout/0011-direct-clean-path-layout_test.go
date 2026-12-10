@@ -58,7 +58,7 @@ func doTestDirectClean(t *testing.T, extensionName string) {
 
 	// Example #1: encodeUTF == false
 	runTest("Example1_False", &DirectCleanConfig{
-		ExtensionConfig:             &extension.ExtensionConfig{ExtensionName: extensionName},
+		Config:                      &extension.Config{ExtensionName: extensionName},
 		MaxPathnameLen:              32000,
 		MaxPathSegmentLen:           127,
 		UTFEncode:                   false,
@@ -79,7 +79,7 @@ func doTestDirectClean(t *testing.T, extensionName string) {
 
 	// Example #2: encodeUTF == true
 	runTest("Example2_True", &DirectCleanConfig{
-		ExtensionConfig:             &extension.ExtensionConfig{ExtensionName: extensionName},
+		Config:                      &extension.Config{ExtensionName: extensionName},
 		MaxPathnameLen:              32000,
 		MaxPathSegmentLen:           127,
 		UTFEncode:                   true,

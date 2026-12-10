@@ -35,7 +35,7 @@ func TestContentSubPath(t *testing.T) {
 	require.NoError(t, err)
 
 	config := &ContentSubPathConfig{
-		ExtensionConfig: &extension.ExtensionConfig{
+		Config: &extension.Config{
 			ExtensionName: ContentSubPathName,
 		},
 		Paths: map[string]ContentSubPathEntry{

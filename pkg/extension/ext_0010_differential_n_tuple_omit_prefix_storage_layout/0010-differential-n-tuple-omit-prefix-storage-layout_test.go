@@ -46,7 +46,7 @@ func TestDifferentialNTupleOmitPrefixStorageLayout(t *testing.T) {
 	}
 
 	runTest("Example 1", &DifferentialNTupleOmitPrefixStorageLayoutConfig{
-		ExtensionConfig:            &extension.ExtensionConfig{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
+		Config:                     &extension.Config{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
 		Delimiter:                  ":",
 		TupleSegmentSizes:          []int{2, 3, 2, 4},
 		FullIdentifierAsObjectRoot: false,
@@ -58,7 +58,7 @@ func TestDifferentialNTupleOmitPrefixStorageLayout(t *testing.T) {
 	})
 
 	runTest("Example 2", &DifferentialNTupleOmitPrefixStorageLayoutConfig{
-		ExtensionConfig:            &extension.ExtensionConfig{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
+		Config:                     &extension.Config{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
 		Delimiter:                  "edu/",
 		TupleSegmentSizes:          []int{3, 4},
 		FullIdentifierAsObjectRoot: true,
@@ -69,7 +69,7 @@ func TestDifferentialNTupleOmitPrefixStorageLayout(t *testing.T) {
 
 	t.Run("Error Cases", func(t *testing.T) {
 		config := &DifferentialNTupleOmitPrefixStorageLayoutConfig{
-			ExtensionConfig:            &extension.ExtensionConfig{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
+			Config:                     &extension.Config{ExtensionName: DifferentialNTupleOmitPrefixStorageLayoutName},
 			Delimiter:                  ":",
 			TupleSegmentSizes:          []int{2, 2},
 			FullIdentifierAsObjectRoot: false,

@@ -48,7 +48,7 @@ var directCleanRulePeriods = regexp.MustCompile("^\\.+$")
 
 func NewDirectClean() (extensiontypes.Extension, error) {
 	config := &DirectCleanConfig{
-		ExtensionConfig:             &extensiontypes.ExtensionConfig{ExtensionName: DirectCleanName},
+		Config:                      &extensiontypes.Config{ExtensionName: DirectCleanName},
 		MaxPathnameLen:              32000,
 		MaxPathSegmentLen:           127,
 		FallbackDigestAlgorithm:     checksum.DigestSHA512,
@@ -71,7 +71,7 @@ func encodeUTFCode(s string) string {
 }
 
 type DirectCleanConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	MaxPathnameLen              int                      `json:"maxPathnameLen"`
 	MaxPathSegmentLen           int                      `json:"maxPathSegmentLen"`
 	ReplacementString           string                   `json:"replacementString"`

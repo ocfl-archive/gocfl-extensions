@@ -36,7 +36,7 @@ func TestMETSIntegration_OnRealObject(t *testing.T) {
 
 	// Content-Subpath-Konfiguration (Areas content/metadata)
 	cspCfg := &extcontent.ContentSubPathConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: extcontent.ContentSubPathName},
+		Config: &extension.Config{ExtensionName: extcontent.ContentSubPathName},
 		Paths: map[string]extcontent.ContentSubPathEntry{
 			"content":  {Path: "content/data", Description: "Primary content area"},
 			"metadata": {Path: "metadata/files", Description: "Metadata area"},
@@ -49,7 +49,7 @@ func TestMETSIntegration_OnRealObject(t *testing.T) {
 	require.NoError(t, err)
 
 	metsCfg := &MetsConfig{
-		ExtensionConfig:            &extension.ExtensionConfig{ExtensionName: METSName},
+		Config:                     &extension.Config{ExtensionName: METSName},
 		StorageType:                "area",
 		StorageName:                "metadata",
 		PrimaryDescriptiveMetadata: "JSON:metadata:info.json",

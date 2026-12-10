@@ -12,7 +12,6 @@ import (
 	"github.com/BurntSushi/toml"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	thumbnaildata "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail/data"
-	"github.com/ocfl-archive/gocfl/v3/pkg/util"
 	"go.ub.unibas.ch/config/pkg/types"
 )
 
@@ -25,7 +24,7 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 		logger.Info().Msg("thumbnail: no scripts to autoconfig - do nothing")
 		return types.MiniConfig{}, nil
 	}
-	prgs := util.DetectPrg(logger)
+	prgs := DetectPrg(logger)
 	if conf == nil {
 		conf = &ConfigThumbnail{}
 	}
@@ -35,7 +34,7 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 		logger.Fatal().Err(err).Msg("cannot decode internal:thumbnail/thumbnail.toml")
 	}
 	for key, fn := range conf.Function {
-		if !util.SWAvailable(fn.Command, prgs, logger) {
+		if !SWAvailable(fn.Command, prgs, logger) {
 			logger.Info().Msgf("removing function %s", key)
 			delete(conf.Function, key)
 			continue
@@ -52,7 +51,7 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 				delete(conf.Function, key)
 				continue
 			} else {
-				conf.Function[key].Command = util.SWDoReplace(fn.Command, prgs)
+				conf.Function[key].Command = SWDoReplace(fn.Command, prgs)
 			}
 			miniConfig[fmt.Sprintf("function.%s.command", strings.ToLower(key))] = fn.Command
 		}
@@ -61,7 +60,7 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 }
 
 func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, types.MiniConfig, error) {
-	prgs := util.DetectPrg(logger)
+	prgs := DetectPrg(logger)
 	var scripts = map[string]string{}
 	miniConfig := types.MiniConfig{}
 
@@ -94,11 +93,11 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 		}
 		contentStr := string(contentBytes)
 		// ignore script, if we do not have the software for it
-		if !util.SWAvailable(contentStr, prgs, logger) {
+		if !SWAvailable(contentStr, prgs, logger) {
 			logger.Info().Msgf("ignoring script %s", script)
 			continue
 		}
-		contentStr = util.SWDoReplace(contentStr, prgs)
+		contentStr = SWDoReplace(contentStr, prgs)
 		logger.Info().Msgf("storing script %s", path.Join(scriptFolder, script))
 		if err := os.WriteFile(path.Join(scriptFolder, script), []byte(contentStr), 0755); err != nil {
 			logger.Error().Msgf("cannot write script file: %v", err)
@@ -107,7 +106,7 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 		scripts[script] = path.Join(scriptFolder, script)
 	}
 	for key, fn := range conf.Function {
-		if !util.SWAvailable(fn.Command, prgs, logger) {
+		if !SWAvailable(fn.Command, prgs, logger) {
 			logger.Info().Msgf("removing function %s", key)
 			delete(conf.Function, key)
 			continue
@@ -132,7 +131,7 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 				continue
 			}
 		*/
-		conf.Function[key].Command = util.SWDoReplace(fn.Command, prgs)
+		conf.Function[key].Command = SWDoReplace(fn.Command, prgs)
 		miniConfig[fmt.Sprintf("function.%s.command", strings.ToLower(key))] = conf.Function[key].Command
 		miniConfig[fmt.Sprintf("function.%s.id", strings.ToLower(key))] = conf.Function[key].ID
 		miniConfig[fmt.Sprintf("function.%s.title", strings.ToLower(key))] = conf.Function[key].Title

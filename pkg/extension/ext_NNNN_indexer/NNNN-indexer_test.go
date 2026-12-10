@@ -11,6 +11,7 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/gocfl-extensions/test"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	ironmaiden "github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	"github.com/rs/zerolog"
 	"github.com/spf13/afero"
@@ -80,4 +81,106 @@ func TestIndexer_AddObject(t *testing.T) {
 
 	// Prüfen ob Inhalt gültiges JSONL ist und den Pfad enthält
 	require.Contains(t, string(data), "test.txt")
+}
+
+func TestIndexer_Obfuscate(t *testing.T) {
+	rawResult := ironmaiden.NewResultV2()
+	rawResult.Mimetype = "text/plain"
+	rawResult.Pronom = "x-fmt/111"
+	rawResult.Metadata = map[string]any{"secret": "sensitive data"}
+	rawResult.Errors = map[string]string{"err": "path /secret/file"}
+
+	wrapper := &Result{ResultV2: rawResult}
+
+	fms := inventory.FilesMetadata{
+		"file1": &inventory.FileMetadata{
+			InternalName: []string{"v1/content/test.txt"},
+			VersionName:  map[string][]string{"v1": {"test.txt"}},
+			Extension: map[string]any{
+				IndexerName: wrapper,
+			},
+		},
+	}
+
+	err := fms.Obfuscate()
+	require.NoError(t, err)
+
+	require.Len(t, fms, 1)
+	for _, fm := range fms {
+		require.Contains(t, fm.Extension, IndexerName)
+		idxRes, ok := fm.Extension[IndexerName].(*Result)
+		require.True(t, ok)
+		require.Empty(t, idxRes.Metadata)
+		require.Empty(t, idxRes.Errors)
+		require.Equal(t, "text/plain", idxRes.Mimetype)
+		require.Equal(t, "x-fmt/111", idxRes.Pronom)
+	}
+}
+
+func TestIndexer_GetMetadata(t *testing.T) {
+	logger := new(zerolog.New(zerolog.NewConsoleWriter()))
+	configFS, err := aferoFS.NewFS(afero.NewMemMapFs(), logger)
+	require.NoError(t, err)
+
+	type indexerConfigInternal struct {
+		ExtensionName string   `json:"extensionName"`
+		StorageType   string   `json:"storageType"`
+		StorageName   string   `json:"storageName"`
+		Actions       []string `json:"actions"`
+		Compress      string   `json:"compress"`
+	}
+	cfgData := indexerConfigInternal{
+		ExtensionName: IndexerName,
+		StorageType:   "extension",
+		StorageName:   "metadata",
+		Actions:       []string{"siegfried"},
+		Compress:      "none",
+	}
+
+	configData, err := json.Marshal(cfgData, jsontext.WithIndent("  "))
+	require.NoError(t, err)
+	_, err = writefs.WriteFile(configFS, path.Join("object", IndexerName, "config.json"), configData)
+	require.NoError(t, err)
+
+	testContent := "Test content for GetMetadata"
+	_, err = writefs.WriteFile(configFS, "temp/test.txt", []byte(testContent))
+	require.NoError(t, err)
+
+	objectExtensionFS, err := fs.Sub(configFS, "object")
+	require.NoError(t, err)
+	tempFS, err := fs.Sub(configFS, "temp")
+	require.NoError(t, err)
+
+	indexerConf := ironmaiden.GetDefaultConfig()
+	ocflLogger := ocfl.NewOCFLLogger(t.Context(), logger, nil, "1.1", nil)
+
+	Init(indexerConf, false, ocflLogger)
+
+	env := test.SetupFullTestEnv(t, nil, tempFS, nil, objectExtensionFS)
+	objID := "test-object-metadata"
+	obj, objFS := test.CreateTestObject(t, env, objID)
+
+	versionWriter, err := obj.StartUpdate("initial index", "John Doe", "mailto:john@example.com", false)
+	require.NoError(t, err)
+	err = versionWriter.AddFile(tempFS, "test.txt", false, "test.txt", false, false)
+	require.NoError(t, err)
+	err = versionWriter.Close()
+	require.NoError(t, err)
+
+	indexer := NewIndexer(&ironmaiden.IndexerConfig{}, false)
+	indexer.StorageType = "extension"
+	indexer.StorageName = "metadata"
+	metadata, err := indexer.GetMetadata(objFS, obj)
+	require.NoError(t, err)
+	require.NotEmpty(t, metadata)
+
+	for _, v := range metadata {
+		res, ok := v.(*Result)
+		require.True(t, ok, "metadata item should be of type *Result")
+		var _ inventory.Obfuscatable = res
+		err := res.Obfuscate()
+		require.NoError(t, err)
+		require.Empty(t, res.Metadata)
+		require.Empty(t, res.Errors)
+	}
 }

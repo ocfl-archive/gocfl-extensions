@@ -31,7 +31,7 @@ func init() {
 
 func NewStorageLayoutFlatDirect() (extension.Extension, error) {
 	var config = &StorageLayoutFlatDirectConfig{
-		ExtensionConfig: &extension.ExtensionConfig{
+		Config: &extension.Config{
 			ExtensionName: StorageLayoutFlatDirectName,
 		},
 	}
@@ -42,7 +42,7 @@ func NewStorageLayoutFlatDirect() (extension.Extension, error) {
 }
 
 type StorageLayoutFlatDirectConfig struct {
-	*extension.ExtensionConfig
+	*extension.Config
 }
 type StorageLayoutFlatDirect struct {
 	*StorageLayoutFlatDirectConfig
@@ -89,7 +89,7 @@ func (sl *StorageLayoutFlatDirect) WriteConfig(fsys appendfs.FS) error {
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer func() { _ = configWriter.Close() }()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.StorageLayoutFlatDirectConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil

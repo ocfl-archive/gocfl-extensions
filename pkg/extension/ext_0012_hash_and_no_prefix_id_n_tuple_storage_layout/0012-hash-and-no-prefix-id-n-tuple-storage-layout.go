@@ -32,7 +32,7 @@ func init() {
 
 func NewStorageLayoutHashAndNoPrefixIdNTuple() (extension.Extension, error) {
 	config := &StorageLayoutHashAndNoPrefixIdNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashAndNoPrefixIdNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashAndNoPrefixIdNTupleName},
 		DigestAlgorithm: string(checksum.DigestSHA256),
 		TupleSize:       3,
 		NumberOfTuples:  3,
@@ -65,7 +65,7 @@ func (sl *StorageLayoutHashAndNoPrefixIdNTuple) Load(data jsontext.Value, _ fs.F
 }
 
 type StorageLayoutHashAndNoPrefixIdNTupleConfig struct {
-	*extension.ExtensionConfig
+	*extension.Config
 	DigestAlgorithm string   `json:"digestAlgorithm"`
 	TupleSize       int      `json:"tupleSize"`
 	NumberOfTuples  int      `json:"numberOfTuples"`

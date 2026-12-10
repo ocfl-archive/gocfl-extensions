@@ -43,7 +43,7 @@ func GetTimestampParams() ([]*extension.ExternalParam, error) {
 
 func NewTimestamp() (extensiontypes.Extension, error) {
 	config := &TimestampConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: TimestampName},
+		Config: &extensiontypes.Config{ExtensionName: TimestampName},
 	}
 	sl := &Timestamp{
 		TimestampConfig: config,
@@ -52,7 +52,7 @@ func NewTimestamp() (extensiontypes.Extension, error) {
 }
 
 type TimestampConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	Authority map[string]string `json:"Authority"` // https://freetsa.org/tsr
 	CertChain bool              `json:"CertChain"`
 }

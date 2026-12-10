@@ -23,6 +23,7 @@ import (
 	ext "github.com/ocfl-archive/gocfl-extensions/pkg/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	extensiontypes "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	ironmaiden "github.com/ocfl-archive/indexer/v3/pkg/indexer"
@@ -48,6 +49,21 @@ func Init(conf *ironmaiden.IndexerConfig, localCache bool, logger ocfllogger.OCF
 	}, GetIndexerParams, &IndexerDoc)
 }
 
+// Result wraps ironmaiden.ResultV2 to provide OCFL-specific metadata behavior such as obfuscation.
+type Result struct {
+	*ironmaiden.ResultV2
+}
+
+// Obfuscate clears sensitive metadata and error details to protect privacy in exported or shared inventories.
+func (r *Result) Obfuscate() error {
+	if r == nil || r.ResultV2 == nil {
+		return nil
+	}
+	r.Metadata = map[string]any{}
+	r.Errors = map[string]string{}
+	return nil
+}
+
 type indexerLine struct {
 	Path    string               `json:"path"`
 	Indexer *ironmaiden.ResultV2 `json:"indexer"`
@@ -62,7 +78,7 @@ func GetIndexerParams() ([]*extension.ExternalParam, error) {
 
 func NewIndexer(conf *ironmaiden.IndexerConfig, localCache bool) *Indexer {
 	var config = &IndexerConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{
+		Config: &extensiontypes.Config{
 			ExtensionName: IndexerName,
 		},
 		Actions:  []string{},
@@ -80,7 +96,7 @@ func NewIndexer(conf *ironmaiden.IndexerConfig, localCache bool) *Indexer {
 }
 
 type IndexerConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	StorageType string   `json:"storageType"`
 	StorageName string   `json:"storageName"`
 	Actions     []string `json:"actions"`
@@ -272,7 +288,7 @@ func (sl *Indexer) GetMetadata(sourceFS fs.FS, obj object.Object) (map[string]an
 				if err := json.Unmarshal([]byte(line), &meta); err != nil {
 					return nil, errors.Wrapf(err, "cannot unmarshal line from for '%s' %s - [%s]", obj.GetID(), v, line)
 				}
-				result[path2digest[meta.Path]] = meta.Indexer
+				result[path2digest[meta.Path]] = &Result{ResultV2: meta.Indexer}
 			}
 			if err := r.Err(); err != nil {
 				return nil, errors.Wrapf(err, "cannot scan lines for '%s' %s", obj.GetID(), v)
@@ -351,4 +367,5 @@ var (
 	_ object.ExtensionObjectChange = &Indexer{}
 	_ object.ExtensionMetadata     = &Indexer{}
 	_ object.ExtensionStream       = &Indexer{}
+	_ inventory.Obfuscatable       = &Result{}
 )

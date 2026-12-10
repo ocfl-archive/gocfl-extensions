@@ -25,10 +25,9 @@ import (
 	inventorytypes "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/v3/pkg/util"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
-	"golang.org/x/exp/maps"
-	"golang.org/x/exp/slices"
+	"maps"
+	"slices"
 )
 
 const MigrationName = "NNNN-migration"
@@ -57,7 +56,7 @@ var _ = Init
 
 func NewMigration(mig *migration) *Migration {
 	config := &MigrationConfig{
-		ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: MigrationName},
+		Config: &extensiontypes.Config{ExtensionName: MigrationName},
 	}
 	sl := &Migration{
 		MigrationConfig: config,
@@ -74,7 +73,7 @@ func NewMigration(mig *migration) *Migration {
 }
 
 type MigrationConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	StorageType string `json:"storageType"`
 	StorageName string `json:"storageName"`
 	Compress    string `json:"compress"`
@@ -251,7 +250,7 @@ func (mi *Migration) DoNewVersion(obj object.VersionWriter) error {
 	if err != nil {
 		return errors.Wrapf(err, "cannot get migration metadata for object '%s'", obj.GetID())
 	}
-	migratedChecksums := maps.Keys(migrationMetadata)
+	migratedChecksums := slices.Collect(maps.Keys(migrationMetadata))
 	for _, metaAny := range migrationMetadata {
 		if meta, ok := metaAny.(*migrationLine); ok {
 			_ = meta
@@ -269,7 +268,7 @@ func (mi *Migration) DoNewVersion(obj object.VersionWriter) error {
 	mi.writer = brotli.NewWriter(mi.buffer[head.String()])
 	//files := inv.GetFiles()
 
-	versions := util.SeqToSlice(inv.GetVersions().GetVersionNumbers())
+	versions := slices.Collect(inv.GetVersions().GetVersionNumbers())
 	if len(versions) < 2 {
 		return errors.Errorf("cannot migrate files in object '%s' - no previous version", obj.GetID())
 	}

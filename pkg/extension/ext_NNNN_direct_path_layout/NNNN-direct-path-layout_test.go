@@ -17,7 +17,7 @@ import (
 func TestNewDirectPathLayout(t *testing.T) {
 	env := test.SetupTestEnv(t)
 	storageLayoutConfig := &DirectPathLayoutConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: DirectPathLayoutName},
+		Config: &extension.Config{ExtensionName: DirectPathLayoutName},
 	}
 	data, err := json.Marshal(storageLayoutConfig, jsontext.WithIndent("  "))
 	require.NoError(t, err)

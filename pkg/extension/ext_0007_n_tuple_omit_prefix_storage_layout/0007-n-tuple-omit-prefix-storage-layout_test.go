@@ -47,7 +47,7 @@ func TestNTupleOmitPrefixStorageLayout(t *testing.T) {
 
 	// Example 1: delimiter ":", tupleSize 4, numberOfTuples 2, zeroPadding "left", reverseObjectRoot true
 	runTest("Example1", &NTupleOmitPrefixStorageLayoutConfig{
-		ExtensionConfig:   &extension.ExtensionConfig{ExtensionName: NTupleOmitPrefixStorageLayoutName},
+		Config:            &extension.Config{ExtensionName: NTupleOmitPrefixStorageLayoutName},
 		Delimiter:         ":",
 		TupleSize:         4,
 		NumberOfTuples:    2,
@@ -61,7 +61,7 @@ func TestNTupleOmitPrefixStorageLayout(t *testing.T) {
 
 	// Example 2: delimiter "edu/", tupleSize 3, numberOfTuples 3, zeroPadding "right", reverseObjectRoot false
 	runTest("Example2", &NTupleOmitPrefixStorageLayoutConfig{
-		ExtensionConfig:   &extension.ExtensionConfig{ExtensionName: NTupleOmitPrefixStorageLayoutName},
+		Config:            &extension.Config{ExtensionName: NTupleOmitPrefixStorageLayoutName},
 		Delimiter:         "edu/",
 		TupleSize:         3,
 		NumberOfTuples:    3,
@@ -74,7 +74,7 @@ func TestNTupleOmitPrefixStorageLayout(t *testing.T) {
 
 	// Additional Test: No delimiter present
 	runTest("NoDelimiter", &NTupleOmitPrefixStorageLayoutConfig{
-		ExtensionConfig:   &extension.ExtensionConfig{ExtensionName: NTupleOmitPrefixStorageLayoutName},
+		Config:            &extension.Config{ExtensionName: NTupleOmitPrefixStorageLayoutName},
 		Delimiter:         ":",
 		TupleSize:         3,
 		NumberOfTuples:    3,

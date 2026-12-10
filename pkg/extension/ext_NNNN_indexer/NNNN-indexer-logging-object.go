@@ -14,7 +14,7 @@ import (
 const LoggingIndexerName = "NNNN-indexer-logging-object"
 
 type LoggingIndexerConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 }
 
 type LoggingIndexer struct {
@@ -57,7 +57,7 @@ func (li *LoggingIndexer) WriteConfig(appendfs.FS) error {
 }
 
 func NewLoggingIndexer() (*LoggingIndexer, error) {
-	config := &LoggingIndexerConfig{ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: LoggingIndexerName}}
+	config := &LoggingIndexerConfig{Config: &extensiontypes.Config{ExtensionName: LoggingIndexerName}}
 	li := &LoggingIndexer{LoggingIndexerConfig: config, metadata: map[string]any{}}
 	return li, nil
 }

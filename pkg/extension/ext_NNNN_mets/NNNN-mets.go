@@ -37,8 +37,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
-	"golang.org/x/exp/maps"
-	"golang.org/x/exp/slices"
+	"slices"
 )
 
 const METSName = "NNNN-mets"
@@ -95,7 +94,7 @@ func GetMetsParams() ([]*extension.ExternalParam, error) {
 
 func NewMets() (extensiontypes.Extension, error) {
 	config := &MetsConfig{
-		ExtensionConfig:            &extensiontypes.ExtensionConfig{ExtensionName: METSName},
+		Config:                     &extensiontypes.Config{ExtensionName: METSName},
 		StorageType:                "area",
 		StorageName:                "metadata",
 		PrimaryDescriptiveMetadata: "metadata:info.json",
@@ -109,7 +108,7 @@ func NewMets() (extensiontypes.Extension, error) {
 }
 
 type MetsConfig struct {
-	*extensiontypes.ExtensionConfig
+	*extensiontypes.Config
 	StorageType                string `json:"storageType"`
 	StorageName                string `json:"storageName"`
 	PrimaryDescriptiveMetadata string `json:"primaryDescriptiveMetadata,omitempty"`
@@ -379,9 +378,8 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 					uuid: "uuid-" + uuid.NewString(),
 					cs:   cs,
 				}
-				stateVersions := maps.Keys(metaFile.VersionName)
 				for vNumber := range inventory.GetVersions().GetVersionNumbers() {
-					if slices.Contains(stateVersions, vNumber.String()) {
+					if _, ok := metaFile.VersionName[vNumber.String()]; ok {
 						val.ingestVersion = vNumber.String()
 						break
 					}

@@ -34,7 +34,7 @@ func init() {
 
 func NewStorageLayoutHashAndIdNTuple() (extension.Extension, error) {
 	config := &StorageLayoutHashAndIdNTupleConfig{
-		ExtensionConfig: &extension.ExtensionConfig{ExtensionName: StorageLayoutHashAndIdNTupleName},
+		Config:          &extension.Config{ExtensionName: StorageLayoutHashAndIdNTupleName},
 		DigestAlgorithm: string(checksum.DigestSHA512),
 		TupleSize:       0,
 		NumberOfTuples:  0,
@@ -75,7 +75,7 @@ func (sl *StorageLayoutHashAndIdNTuple) Load(data jsontext.Value, _ fs.FS) error
 }
 
 type StorageLayoutHashAndIdNTupleConfig struct {
-	*extension.ExtensionConfig
+	*extension.Config
 	DigestAlgorithm string `json:"digestAlgorithm"`
 	TupleSize       int    `json:"tupleSize"`
 	NumberOfTuples  int    `json:"numberOfTuples"`
@@ -113,7 +113,7 @@ func (sl *StorageLayoutHashAndIdNTuple) WriteConfig(fsys appendfs.FS) error {
 		return errors.Wrap(err, "cannot open config.json")
 	}
 	defer func() { _ = configWriter.Close() }()
-	if err := json.MarshalWrite(configWriter, sl.ExtensionConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, sl.StorageLayoutHashAndIdNTupleConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil
