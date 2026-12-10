@@ -56,6 +56,7 @@ helpful. It is an aid to reporting as well as to preservation management.
         * **identify:** [Image Magick](https://imagemagick.org/) for image metadata extraction
         * **tika:** [Tika](https://tika.apache.org/) for metadata extraction of office files, pdf etc.
         * **fulltext:** [Tika](https://tika.apache.org/) for fulltext extraction of pdf files
+        * **yarax:** [YARA-X](https://virustotal.github.io/yara-x/) rule matching and metadata extraction (requires CGO and `yarax` build tag)
         * **...**
     * **Type:** array of strings
     * **Default:**
@@ -66,6 +67,16 @@ helpful. It is an aid to reporting as well as to preservation management.
 
 Make sure, that there's an indexer service available to use this extension for ingest.
 [gocfl](https://github.com/ocfl-archive/gocfl) comes with a build in service.
+
+### Building with YARA-X Support
+
+The indexer compiles with YARA-X support only if CGO is enabled and the `yarax` build tag is specified during compilation:
+
+```bash
+CGO_ENABLED=1 go build -tags yarax ...
+```
+
+Without CGO enabled (`CGO_ENABLED=1`) and the `yarax` build tag, YARA-X functionality is not compiled into the binary.
 
 ## Procedure (tbd.)
 

@@ -22,3 +22,11 @@ For active use, this extension must be manually initialized.
 // Initialize the indexer extension with service address, configuration, local cache and logger
 ext_NNNN_indexer.Init(addr, &conf.Indexer, localCache, logger)
 ```
+
+### Building with YARA-X Support
+
+To compile the indexer with YARA-X support, CGO must be enabled and the `yarax` build tag must be set:
+
+```bash
+CGO_ENABLED=1 go build -tags yarax ...
+```

@@ -72,6 +72,8 @@ For **active** use, complex extensions must be manually initialized. The followi
 ext_NNNN_indexer.Init(addr, &conf.Indexer, localCache, logger)
 ```
 
+> **Note:** Compiling with YARA-X support requires CGO to be enabled (`CGO_ENABLED=1`) and the `yarax` build tag to be set (e.g. `CGO_ENABLED=1 go build -tags yarax ...`).
+
 ##### Metafile Extension
 ```go
 // Initialize the metafile extension with a filesystem and a logger

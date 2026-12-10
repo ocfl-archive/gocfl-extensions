@@ -67,6 +67,8 @@ The indexer extension extracts metadata from files and stores it in a search ind
 ext_NNNN_indexer.Init(addr, &conf.Indexer, localCache, logger)
 ```
 
+> **Note:** Compiling with YARA-X support requires CGO to be enabled (`CGO_ENABLED=1`) and the `yarax` build tag to be set (e.g. `CGO_ENABLED=1 go build -tags yarax ...`).
+
 #### Migration Extension
 The migration extension handles format migrations during the ingest process.
 ```go
