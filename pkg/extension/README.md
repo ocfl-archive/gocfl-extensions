@@ -38,6 +38,7 @@ These extensions are not (yet) officially registered and use the placeholder `NN
 - [NNNN-ro-crate](ext_NNNN_ro_crate/README.md)
 - [NNNN-thumbnail](ext_NNNN_thumbnail/README.md)
 - [NNNN-timestamp](ext_NNNN_timestamp/README.md)
+- [NNNN-uri-direct-storage-layout](ext_NNNN_uri_direct_storage_layout/README.md)
 
 ## Initialization of Complex Extensions
 

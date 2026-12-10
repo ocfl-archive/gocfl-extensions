@@ -59,6 +59,7 @@ import (
 	_ "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_pairtree_storage_layout"
 	_ "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
 	_ "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_timestamp"
+	_ "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_uri_direct_storage_layout"
 )
 ```
 
