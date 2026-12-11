@@ -15,10 +15,10 @@ Param (
     [int]$Height = 256
 )
 
-$gsparams = "%%GHOSTSCRIPT_PARAMS%% -dNOPAUSE -dBATCH -sDEVICE=png16m -dFirstPage=1 -dLastPage=1 -sOutputFile=$($Destination).png $($Source)"
-Start-Process -FilePath %%GHOSTSCRIPT%% -ArgumentList $gsparams -NoNewWindow -Wait
+$gsparams = "%%GHOSTSCRIPT_PARAMS%% -dNOPAUSE -dBATCH -sDEVICE=png16m -dFirstPage=1 -dLastPage=1 -sOutputFile=$($Destination).png $($Source)".Trim()
+Start-Process -FilePath "%%GHOSTSCRIPT_BIN%%" -ArgumentList $gsparams -NoNewWindow -Wait
 
-$convertParams = "%%CONVERT_PARAMS%% $($Destination).png -resize $($Width)x$($Height) -background $($Background) -gravity Center -extent $($Width)x$($Height) $($Destination)"
-Start-Process -FilePath %%CONVERT%% -ArgumentList $convertparams -NoNewWindow -Wait
+$convertParams = "%%CONVERT_SUB%% %%CONVERT_PARAMS%% $($Destination).png -resize $($Width)x$($Height) -background $($Background) -gravity Center -extent $($Width)x$($Height) $($Destination)".Trim()
+Start-Process -FilePath "%%CONVERT_BIN%%" -ArgumentList $convertParams -NoNewWindow -Wait
 
 Remove-Item -Path "$($Destination).png"

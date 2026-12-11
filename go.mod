@@ -16,7 +16,7 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl/v3 v3.0.18
+	github.com/ocfl-archive/gocfl/v3 v3.0.19
 	github.com/ocfl-archive/indexer/v3 v3.0.49
 	github.com/rs/zerolog v1.35.1
 	github.com/santhosh-tekuri/jsonschema/v5 v5.3.1
@@ -26,6 +26,7 @@ require (
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/exp v0.0.0-20261206190424-7640f1e0f9bf
 	golang.org/x/image v0.49.0
+	golang.org/x/text v0.45.0
 	gopkg.in/gographics/imagick.v3 v3.7.3
 )
 
@@ -97,7 +98,6 @@ require (
 	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
-	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/appengine v1.6.8 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
 	google.golang.org/grpc v1.85.1 // indirect

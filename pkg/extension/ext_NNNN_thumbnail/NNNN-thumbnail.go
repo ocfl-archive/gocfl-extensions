@@ -23,6 +23,7 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
+	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	ext "github.com/ocfl-archive/gocfl-extensions/pkg/extension"
@@ -546,8 +547,44 @@ func (thumb *Thumbnail) GetMetadata(sourceFS fs.FS, obj object.Object) (map[stri
 	return result, nil
 }
 
+// Autoconfig optimizes the thumbnail extension configuration based on available tools.
+func (thumb *Thumbnail) Autoconfig(logger ocfllogger.OCFLLogger) (map[string]string, error) {
+	var zLog zLogger.ZLogger
+	if logger != nil {
+		zLog = logger.Logger()
+	}
+	mini, err := Autoconfig(nil, map[string]string{}, zLog)
+	if err != nil {
+		return nil, err
+	}
+	res := make(map[string]string)
+	for k, v := range mini {
+		res[k] = fmt.Sprint(v)
+	}
+	return res, nil
+}
+
+// InitConfig initializes the thumbnail extension configuration and scripts in the specified folder.
+func (thumb *Thumbnail) InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (map[string]string, error) {
+	var zLog zLogger.ZLogger
+	if logger != nil {
+		zLog = logger.Logger()
+	}
+	_, mini, err := InitConfig(nil, scriptFolder, zLog)
+	if err != nil {
+		return nil, err
+	}
+	res := make(map[string]string)
+	for k, v := range mini {
+		res[k] = fmt.Sprint(v)
+	}
+	return res, nil
+}
+
 var (
-	_ extensiontypes.Extension     = &Thumbnail{}
-	_ object.ExtensionObjectChange = &Thumbnail{}
-	_ object.ExtensionMetadata     = &Thumbnail{}
+	_ extensiontypes.Extension           = &Thumbnail{}
+	_ extensiontypes.Autoconfigurable    = &Thumbnail{}
+	_ extensiontypes.InitializableConfig = &Thumbnail{}
+	_ object.ExtensionObjectChange       = &Thumbnail{}
+	_ object.ExtensionMetadata           = &Thumbnail{}
 )

@@ -12,6 +12,7 @@ import (
 	"github.com/BurntSushi/toml"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	thumbnaildata "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail/data"
+	"github.com/rs/zerolog"
 	"go.ub.unibas.ch/config/pkg/types"
 )
 
@@ -20,9 +21,9 @@ func quoteShellArg(s string) string {
 }
 
 func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, error) {
-	if len(scripts) == 0 {
-		logger.Info().Msg("thumbnail: no scripts to autoconfig - do nothing")
-		return types.MiniConfig{}, nil
+	if logger == nil {
+		l := zerolog.Nop()
+		logger = &l
 	}
 	prgs := DetectPrg(logger)
 	if conf == nil {
@@ -60,6 +61,10 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 }
 
 func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, types.MiniConfig, error) {
+	if logger == nil {
+		l := zerolog.Nop()
+		logger = &l
+	}
 	prgs := DetectPrg(logger)
 	var scripts = map[string]string{}
 	miniConfig := types.MiniConfig{}

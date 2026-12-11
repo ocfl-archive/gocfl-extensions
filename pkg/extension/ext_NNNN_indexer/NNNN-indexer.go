@@ -10,6 +10,7 @@ import (
 	_ "embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -30,6 +31,8 @@ import (
 	indexerutil "github.com/ocfl-archive/indexer/v3/pkg/util"
 	"golang.org/x/exp/slices"
 )
+
+var _ extensiontypes.Autoconfigurable = (*Indexer)(nil)
 
 const IndexerName = "NNNN-indexer"
 
@@ -361,8 +364,25 @@ func (sl *Indexer) StreamObject(object object.VersionWriter, reader io.Reader, s
 	return nil
 }
 
+// Autoconfig optimizes the indexer extension configuration based on host software and service capabilities.
+func (sl *Indexer) Autoconfig(logger ocfllogger.OCFLLogger) (map[string]string, error) {
+	if sl.indexerActionConfig == nil {
+		return nil, nil
+	}
+	mini, err := Autoconfig(sl.indexerActionConfig, logger)
+	if err != nil {
+		return nil, err
+	}
+	res := make(map[string]string)
+	for k, v := range mini {
+		res[k] = fmt.Sprint(v)
+	}
+	return res, nil
+}
+
 var (
-	_ extensiontypes.Extension = &Indexer{}
+	_ extensiontypes.Extension        = &Indexer{}
+	_ extensiontypes.Autoconfigurable = &Indexer{}
 	//	_ ocfl.ExtensionContentChange = &Indexer{}
 	_ object.ExtensionObjectChange = &Indexer{}
 	_ object.ExtensionMetadata     = &Indexer{}
