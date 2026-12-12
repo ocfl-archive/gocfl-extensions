@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -93,10 +94,8 @@ func (m *migration) GetFunctionByName(name string) (*function, error) {
 
 func (m *migration) GetFunctionByPronom(pronom string) (*function, error) {
 	for _, f := range m.Functions {
-		for _, pro := range f.pronoms {
-			if pro == pronom {
-				return f, nil
-			}
+		if slices.Contains(f.pronoms, pronom) {
+			return f, nil
 		}
 	}
 	return nil, errors.Errorf("Migration.Source.%s does not exist", pronom)

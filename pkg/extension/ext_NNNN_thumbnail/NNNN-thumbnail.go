@@ -21,6 +21,8 @@ import (
 	"regexp"
 	"strings"
 
+	"slices"
+
 	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
 	"github.com/je4/utils/v2/pkg/zLogger"
@@ -40,7 +42,6 @@ import (
 	_ "golang.org/x/image/vp8"
 	_ "golang.org/x/image/vp8l"
 	_ "golang.org/x/image/webp"
-	"slices"
 )
 
 const ThumbnailName = "NNNN-thumbnail"
@@ -570,7 +571,7 @@ func (thumb *Thumbnail) InitConfig(scriptFolder string, logger ocfllogger.OCFLLo
 	if logger != nil {
 		zLog = logger.Logger()
 	}
-	_, mini, err := InitConfig(nil, scriptFolder, zLog)
+	_, mini, err := InitConfig(&ConfigThumbnail{Enabled: false}, scriptFolder, zLog)
 	if err != nil {
 		return nil, err
 	}

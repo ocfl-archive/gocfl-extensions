@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"hash"
 	"io/fs"
+	"slices"
 
 	"math"
 	"strings"
@@ -26,7 +27,6 @@ import (
 )
 
 const StorageLayoutPairTreeName = "NNNN-pairtree-storage-layout"
-const StorageLayoutPairTreeDescription = "pairtree-like storage layout"
 
 var StorageLayoutPairTreeDoc string
 
@@ -89,7 +89,12 @@ func (sl *StorageLayoutPairTree) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func(configWriter writefs.FileWrite) {
+		err := configWriter.Close()
+		if err != nil {
+
+		}
+	}(configWriter)
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -137,7 +142,12 @@ func (sl *StorageLayoutPairTree) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func(configWriter writefs.FileWrite) {
+		err := configWriter.Close()
+		if err != nil {
+
+		}
+	}(configWriter)
 	if err := json.MarshalWrite(configWriter, sl.StorageLayoutPairTreeConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -148,12 +158,9 @@ func (sl *StorageLayoutPairTree) BuildStorageRootPath(storageRoot storageroot.St
 	id = sl.idEncode(id)
 	var dirparts []string
 	numParts := int(math.Ceil(float64(len(id)) / float64(sl.ShortyLength)))
-	for i := 0; i < numParts; i++ {
+	for i := range numParts {
 		left := i * sl.ShortyLength
-		right := (i + 1) * sl.ShortyLength
-		if right >= len(id) {
-			right = len(id)
-		}
+		right := min((i+1)*sl.ShortyLength, len(id))
 		dirparts = append(dirparts, id[left:right])
 	}
 	return strings.Join(dirparts, "/"), nil
@@ -164,11 +171,8 @@ func (sl *StorageLayoutPairTree) idEncode(str string) string {
 	for _, c := range []rune(str) {
 		isVisible := 0x21 <= c && c <= 0x7e
 		if isVisible {
-			for _, rare := range rareChars {
-				if c == rare {
-					isVisible = false
-					break
-				}
+			if slices.Contains(rareChars, c) {
+				isVisible = false
 			}
 		}
 		if isVisible {

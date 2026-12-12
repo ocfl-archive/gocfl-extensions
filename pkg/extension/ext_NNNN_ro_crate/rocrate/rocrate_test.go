@@ -181,7 +181,7 @@ func TestNewSummary(t *testing.T) {
 	structType := reflect.TypeOf(summary)
 	structVal := reflect.ValueOf(summary)
 	fieldNum := structVal.NumField()
-	for i := 0; i < fieldNum; i++ {
+	for i := range fieldNum {
 		field := structVal.Field(i)
 		if fmt.Sprintf("%s", field.Type()) == "string" {
 			continue
@@ -198,7 +198,7 @@ func TestNewGocflSummary(t *testing.T) {
 	structType := reflect.TypeOf(summary)
 	structVal := reflect.ValueOf(summary)
 	fieldNum := structVal.NumField()
-	for i := 0; i < fieldNum; i++ {
+	for i := range fieldNum {
 		field := structVal.Field(i)
 		if fmt.Sprintf("%s", field.Type()) == "string" {
 			continue

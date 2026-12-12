@@ -42,8 +42,6 @@ const rOCrateParamOrgID = "organisationID"
 const rOCrateParamUser = "user"
 const rOCrateParamAddress = "address"
 
-const ROCrateFileDescription = "Description for RO-Crate extension"
-
 //go:embed NNNN-ro-crate.md
 var ROCrateDoc string
 
@@ -56,6 +54,7 @@ func init() {
 	}, GetROCrateParams, &ROCrateDoc)
 }
 
+// noinspection GoUnusedExportedFunction
 func Init(fSys fs.FS, logger ocfllogger.OCFLLogger) {
 	extension.RegisterExtensionObject(ROCrateFileName, func() (extensiontypes.Extension, error) {
 		return NewROCrate(fSys, logger)
@@ -240,7 +239,12 @@ func (rc *ROCrateFile) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func(configWriter writefs.FileWrite) {
+		err := configWriter.Close()
+		if err != nil {
+
+		}
+	}(configWriter)
 	if err := json.MarshalWrite(configWriter, rc.ROCrateFileConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}

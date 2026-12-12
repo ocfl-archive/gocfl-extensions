@@ -15,6 +15,8 @@ import (
 	"path/filepath"
 	"time"
 
+	"slices"
+
 	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
 	"github.com/je4/utils/v2/pkg/checksum"
@@ -26,7 +28,6 @@ import (
 	inventorytypes "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"slices"
 )
 
 const FilesystemName = "NNNN-filesystem"

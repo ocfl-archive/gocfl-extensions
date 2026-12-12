@@ -14,6 +14,9 @@ import (
 	"path/filepath"
 	"regexp"
 
+	"maps"
+	"slices"
+
 	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
@@ -26,8 +29,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
-	"maps"
-	"slices"
 )
 
 const MigrationName = "NNNN-migration"
@@ -477,11 +478,8 @@ func (mi *Migration) GetMetadata(sourceFS fs.FS, obj object.Object) (map[string]
 			}
 			var digest string
 			for cs, names := range manifest.Iterate() {
-				for _, name := range names {
-					if name == meta.Migration.Source {
-						digest = cs
-						break
-					}
+				if slices.Contains(names, meta.Migration.Source) {
+					digest = cs
 				}
 			}
 			if digest == "" {

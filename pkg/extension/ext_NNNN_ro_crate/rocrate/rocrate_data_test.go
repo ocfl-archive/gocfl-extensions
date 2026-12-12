@@ -1,7 +1,7 @@
 package rocrate
 
 // simplecontext contains bare minimum context.
-var simpleContext []byte = []byte(`
+var simpleContext = []byte(`
 {
   "@context": "https://w3id.org/ro/crate/1.1/context",
   "@graph": [
@@ -11,7 +11,7 @@ var simpleContext []byte = []byte(`
 
 // complexcontext provides further information about the schema and
 // vocabulary.
-var complexContext []byte = []byte(`
+var complexContext = []byte(`
 {
   "@context": [
     "https://w3id.org/ro/crate/1.1/context",
@@ -28,7 +28,7 @@ var complexContext []byte = []byte(`
 
 // nameTest provides a way of testing a single value name or a slice
 // of names.
-var nameTest []byte = []byte(`
+var nameTest = []byte(`
 {
     "@context": [
         "https://w3id.org/ro/crate/1.1/context",
@@ -54,7 +54,7 @@ var nameTest []byte = []byte(`
 
 // keywordTest provides a way to test a single-value keyword or a
 // slice of keywords.
-var keywordTest []byte = []byte(`
+var keywordTest = []byte(`
 {
     "@context": [
         "https://w3id.org/ro/crate/1.1/context",
@@ -80,7 +80,7 @@ var keywordTest []byte = []byte(`
 
 // typeTest provides a way to test a single-value type or a slice of
 // values for the same key.
-var typeTest []byte = []byte(`
+var typeTest = []byte(`
 {
     "@context": [
         "https://w3id.org/ro/crate/1.1/context",
@@ -106,7 +106,7 @@ var typeTest []byte = []byte(`
 
 // authorTest provides a way to test a single-value author, or a slice
 // of author values.
-var authorTest []byte = []byte(`
+var authorTest = []byte(`
 {
     "@context": [
         "https://w3id.org/ro/crate/1.1/context",
@@ -141,7 +141,7 @@ var authorTest []byte = []byte(`
 
 // hasPartTest provides a way of testing a single-value part, or a
 // slice of parts.
-var hasPartTest []byte = []byte(`
+var hasPartTest = []byte(`
 {
     "@context": [
         "https://w3id.org/ro/crate/1.1/context",
@@ -176,7 +176,7 @@ var hasPartTest []byte = []byte(`
 
 // licenseTest provides a way of testing a single-value license, or a
 // slice of licenses.
-var licenseTest []byte = []byte(`
+var licenseTest = []byte(`
 {
     "@context": [
         "https://w3id.org/ro/crate/1.1/context",
@@ -206,7 +206,7 @@ var licenseTest []byte = []byte(`
 // Real RO-CRATE metadata files.
 
 // emptyCrate represents an empty RO-CRATE.
-var emptyCrate []byte = []byte(`
+var emptyCrate = []byte(`
 {
   "@context": "https://w3id.org/ro/crate/1.1/context",
   "@graph": [
@@ -230,7 +230,7 @@ var emptyCrate []byte = []byte(`
 
 // afternoonDrinks represents a dataset in RO-CRATE format published
 // with a Dataverse export plugin.
-var afternoonDrinks []byte = []byte(`
+var afternoonDrinks = []byte(`
 {
     "@context": [
         "https://w3id.org/ro/crate/1.1/context",
@@ -377,7 +377,7 @@ var afternoonDrinks []byte = []byte(`
 `)
 
 // tapeArtifacts represents an RO-CRATE metadata file from Zenodo.
-var tapeArtifacts []byte = []byte(`
+var tapeArtifacts = []byte(`
 {
     "@context": "https://w3id.org/ro/crate/1.1/context",
     "@graph": [
@@ -476,7 +476,7 @@ var tapeArtifacts []byte = []byte(`
 `)
 
 // simpleCrate is the crate example from the RO-CRATE documentation.
-var simpleCrate []byte = []byte(`
+var simpleCrate = []byte(`
 {
     "@context": "https://w3id.org/ro/crate/1.1/context",
     "@graph": [
@@ -506,7 +506,7 @@ var simpleCrate []byte = []byte(`
 
 // sampleCrate is a sample crate from Language Technology and Data
 // Analysis Laboratory (LADAL).
-var sampleCrate []byte = []byte(`
+var sampleCrate = []byte(`
 {
   "@context": "https://w3id.org/ro/crate/1.1/context",
   "@graph": [
@@ -532,7 +532,7 @@ var sampleCrate []byte = []byte(`
 
 // galaxyCrate is a sample crate from the Galaxy Project
 // https://training.galaxyproject.org/
-var galaxyCrate []byte = []byte(`
+var galaxyCrate = []byte(`
 {
   "@context": "https://w3id.org/ro/crate/1.1/context",
   "@graph": [

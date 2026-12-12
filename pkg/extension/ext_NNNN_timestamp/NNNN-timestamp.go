@@ -28,7 +28,6 @@ import (
 )
 
 const TimestampName = "NNNN-timestamp"
-const TimestampDescription = "signs ocfl versions"
 
 //go:embed NNNN-timestamp.md
 var TimestampDoc string
@@ -207,7 +206,12 @@ func (sl *Timestamp) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func(configWriter writefs.FileWrite) {
+		err := configWriter.Close()
+		if err != nil {
+
+		}
+	}(configWriter)
 	if err := json.MarshalWrite(configWriter, sl.TimestampConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}

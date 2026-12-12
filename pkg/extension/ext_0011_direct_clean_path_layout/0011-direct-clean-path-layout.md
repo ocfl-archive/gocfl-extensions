@@ -250,10 +250,11 @@ However, if you were to do so, it would look like the following:
 package cleanpath
 
 import (
-	"emperror.dev/errors"
 	"regexp"
 	"strings"
-	[...]
+
+	"emperror.dev/errors"
+[...]
 )
 
 

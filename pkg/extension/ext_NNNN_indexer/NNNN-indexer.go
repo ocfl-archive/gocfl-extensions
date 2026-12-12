@@ -17,6 +17,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"slices"
+
 	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
@@ -29,7 +31,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	ironmaiden "github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	indexerutil "github.com/ocfl-archive/indexer/v3/pkg/util"
-	"golang.org/x/exp/slices"
 )
 
 var _ extensiontypes.Autoconfigurable = (*Indexer)(nil)

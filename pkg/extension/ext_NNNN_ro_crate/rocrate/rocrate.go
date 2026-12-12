@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 )
 
 // FlexSlice represents a slice of elements that can be unmarshalled from either
@@ -12,16 +13,22 @@ import (
 type FlexSlice[T any] []T
 
 // Value returns the underlying slice of T.
+//
+//goland:noinspection GoMixedReceiverTypes
 func (f FlexSlice[T]) Value() []T {
-	return []T(f)
+	return f
 }
 
 // IsBlank indicates if a FlexSlice is empty.
+//
+//goland:noinspection GoMixedReceiverTypes
 func (f FlexSlice[T]) IsBlank() bool {
 	return len(f) == 0
 }
 
 // UnmarshalJSON unmarshals either a single T or a slice []T from JSON.
+//
+//goland:noinspection GoMixedReceiverTypes
 func (f *FlexSlice[T]) UnmarshalJSON(data []byte) error {
 	trimmed := bytes.TrimSpace(data)
 	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) {
@@ -48,14 +55,18 @@ func (f *FlexSlice[T]) UnmarshalJSON(data []byte) error {
 type StringSlice FlexSlice[string]
 
 // Value allows accessing StringSlice data.
+//
+//goland:noinspection GoMixedReceiverTypes
 func (sSlice StringSlice) Value() []string {
-	return []string(sSlice)
+	return sSlice
 }
 
+//goland:noinspection GoMixedReceiverTypes
 func (sSlice StringSlice) isBlank() bool {
 	return len(sSlice) == 0
 }
 
+//goland:noinspection GoMixedReceiverTypes
 func (sSlice *StringSlice) UnmarshalJSON(data []byte) error {
 	var fs FlexSlice[string]
 	if err := json.Unmarshal(data, &fs); err != nil {
@@ -64,9 +75,6 @@ func (sSlice *StringSlice) UnmarshalJSON(data []byte) error {
 	*sSlice = StringSlice(fs)
 	return nil
 }
-
-// stringSlice alias for internal/legacy compatibility.
-type stringSlice = StringSlice
 
 // NodeRef represents a reference to another entity node in RO-Crate.
 type NodeRef struct {
@@ -85,11 +93,15 @@ type nodeIdentifier = NodeRef
 type NodeRefSlice FlexSlice[NodeRef]
 
 // Value allows accessing NodeRefSlice data.
+//
+//goland:noinspection GoMixedReceiverTypes
 func (nSlice NodeRefSlice) Value() []NodeRef {
-	return []NodeRef(nSlice)
+	return nSlice
 }
 
 // StringSlice returns a string slice of the IDs in the NodeRefSlice.
+//
+//goland:noinspection GoMixedReceiverTypes
 func (nSlice NodeRefSlice) StringSlice() []string {
 	ret := make([]string, len(nSlice))
 	for i, node := range nSlice {
@@ -98,6 +110,7 @@ func (nSlice NodeRefSlice) StringSlice() []string {
 	return ret
 }
 
+//goland:noinspection GoMixedReceiverTypes
 func (nSlice *NodeRefSlice) UnmarshalJSON(data []byte) error {
 	var fs FlexSlice[NodeRef]
 	if err := json.Unmarshal(data, &fs); err != nil {
@@ -106,9 +119,6 @@ func (nSlice *NodeRefSlice) UnmarshalJSON(data []byte) error {
 	*nSlice = NodeRefSlice(fs)
 	return nil
 }
-
-// nodeSlice alias for internal/legacy compatibility.
-type nodeSlice = NodeRefSlice
 
 // Entity represents a node in the RO-CRATE JSON-LD graph.
 type Entity struct {
@@ -124,7 +134,7 @@ type Entity struct {
 	License       *NodeRefSlice `json:"license,omitempty"`
 	Name          *StringSlice  `json:"name,omitempty"`
 	Publisher     *NodeRefSlice `json:"publisher,omitempty"`
-	ConformsTo    NodeRef       `json:"conformsTo,omitempty"`
+	ConformsTo    NodeRef       `json:"conformsTo"`
 }
 
 // graph alias for backward compatibility.
@@ -136,9 +146,6 @@ type Crate struct {
 	Graph          []Entity `json:"@graph"`
 	index          map[string]*Entity
 }
-
-// rocrateMeta alias for backward compatibility.
-type rocrateMeta = Crate
 
 // Context gets the context from the RO-CRATE JSON-LD file as a string.
 func (c *Crate) Context() string {
@@ -220,10 +227,8 @@ func (c *Crate) RootEntity() (*Entity, error) {
 	for i := range c.Graph {
 		g := &c.Graph[i]
 		if g.Type != nil {
-			for _, t := range g.Type.Value() {
-				if t == "Dataset" {
-					return g, nil
-				}
+			if slices.Contains(g.Type.Value(), "Dataset") {
+				return g, nil
 			}
 		}
 	}

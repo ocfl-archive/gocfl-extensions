@@ -216,11 +216,11 @@ func (sl *MetaFile) WriteConfig(fsys appendfs.FS) error {
 	return nil
 }
 
-func toStringKeys(val interface{}) (interface{}, error) {
+func toStringKeys(val any) (any, error) {
 	var err error
 	switch val := val.(type) {
-	case map[interface{}]interface{}:
-		m := make(map[string]interface{})
+	case map[any]any:
+		m := make(map[string]any)
 		for k, v := range val {
 			k, ok := k.(string)
 			if !ok {
@@ -232,8 +232,8 @@ func toStringKeys(val interface{}) (interface{}, error) {
 			}
 		}
 		return m, nil
-	case []interface{}:
-		var l = make([]interface{}, len(val))
+	case []any:
+		var l = make([]any, len(val))
 		for i, v := range val {
 			l[i], err = toStringKeys(v)
 			if err != nil {

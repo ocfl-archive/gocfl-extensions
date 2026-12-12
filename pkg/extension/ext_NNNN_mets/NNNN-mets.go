@@ -18,6 +18,8 @@ import (
 	"strings"
 	"time"
 
+	"slices"
+
 	"emperror.dev/errors"
 	"github.com/google/uuid"
 	"github.com/gosimple/slug"
@@ -37,11 +39,9 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
-	"slices"
 )
 
 const METSName = "NNNN-mets"
-const METSDescription = "METS/EAD3/PREMIS metadata"
 
 //go:embed NNNN-mets.md
 var METSDoc string
@@ -174,7 +174,12 @@ func (me *Mets) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot create config.json")
 	}
-	defer configWriter.Close()
+	defer func(configWriter writefs.FileWrite) {
+		err := configWriter.Close()
+		if err != nil {
+
+		}
+	}(configWriter)
 	if err := json.MarshalWrite(configWriter, me.MetsConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -236,7 +241,12 @@ type metaFileBase struct {
 func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 	inventory := obj.GetObject().GetInventory()
 	extractor := obj.GetObject().GetExtractor()
-	defer extractor.Close()
+	defer func(extractor object.Extractor) {
+		err := extractor.Close()
+		if err != nil {
+
+		}
+	}(extractor)
 	metadata, err := extractor.GetMetadata()
 	if err != nil {
 		return errors.Wrap(err, "cannot get metadata from object")
@@ -578,24 +588,23 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 							premis2.NewFixityComplexType(string(digest), checksum, "gocfl v3"),
 						)
 					}
-					if extIndexer != nil {
-						if extIndexer.Width > 0 {
-							premisFile.SignificantProperties = append(premisFile.SignificantProperties,
-								premis2.NewSignificantPropertiesComplexType("width", fmt.Sprintf("%v", extIndexer.Width)),
-							)
-							premisFile.SignificantProperties = append(premisFile.SignificantProperties,
-								premis2.NewSignificantPropertiesComplexType("height", fmt.Sprintf("%v", extIndexer.Height)),
-							)
-						}
-						if extIndexer.Duration > 0 {
-							premisFile.SignificantProperties = append(premisFile.SignificantProperties,
-								premis2.NewSignificantPropertiesComplexType("duration", fmt.Sprintf("%v", extIndexer.Duration)),
-							)
-						}
-						if extIndexer.Size > 0 {
-							objectCharacter.Size = int64(extIndexer.Size)
-						}
+					if extIndexer.Width > 0 {
+						premisFile.SignificantProperties = append(premisFile.SignificantProperties,
+							premis2.NewSignificantPropertiesComplexType("width", fmt.Sprintf("%v", extIndexer.Width)),
+						)
+						premisFile.SignificantProperties = append(premisFile.SignificantProperties,
+							premis2.NewSignificantPropertiesComplexType("height", fmt.Sprintf("%v", extIndexer.Height)),
+						)
 					}
+					if extIndexer.Duration > 0 {
+						premisFile.SignificantProperties = append(premisFile.SignificantProperties,
+							premis2.NewSignificantPropertiesComplexType("duration", fmt.Sprintf("%v", extIndexer.Duration)),
+						)
+					}
+					if extIndexer.Size > 0 {
+						objectCharacter.Size = int64(extIndexer.Size)
+					}
+
 					premisFile.ObjectCharacteristics = append(premisFile.ObjectCharacteristics, objectCharacter)
 				}
 				if len(premisFile.ObjectCharacteristics) == 0 {
@@ -897,12 +906,9 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 		var foundChecksum string
 		for checksum, metaFile := range metadata.Files {
 			if ver, ok := metaFile.VersionName[head.String()]; ok {
-				for _, name := range ver {
-					if name == metaFilename {
-						found = metaFile
-						foundChecksum = checksum
-						break
-					}
+				if slices.Contains(ver, metaFilename) {
+					found = metaFile
+					foundChecksum = checksum
 				}
 				if found != nil {
 					break
@@ -1096,46 +1102,44 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 	}
 
 	var amdSecs []*mets2.AmdSecType
-	if premisNames != nil {
-		id := "amdSec-int-uuid-" + uuid.NewString()
-		sec := &mets2.AmdSecType{
-			XMLName: xml.Name{},
-			IDAttr:  "uuid-" + uuid.NewString(),
-			DigiprovMD: []*mets2.MdSecType{
-				newMDSec(
-					id,
-					"",
-					premisNames.InternalPath,
-					"OTHER",
-					"URL:internal",
-					"application/xml",
-					"",
-					int64(len(premisBytes)),
-					"PREMIS",
-					"",
-					premisChecksum,
-					"SHA-512"),
-			},
-		}
-		structPhysical["metadata"] = append(structPhysical["metadata"], id)
-		for _, ext := range premisNames.ExternalPaths {
-			id := "amdSec-ext-uuid-" + uuid.NewString()
-			sec.DigiprovMD = append(sec.DigiprovMD, newMDSec(
+	id := "amdSec-int-uuid-" + uuid.NewString()
+	sec := &mets2.AmdSecType{
+		XMLName: xml.Name{},
+		IDAttr:  "uuid-" + uuid.NewString(),
+		DigiprovMD: []*mets2.MdSecType{
+			newMDSec(
 				id,
 				"",
-				ext,
-				"URL",
-				"",
+				premisNames.InternalPath,
+				"OTHER",
+				"URL:internal",
 				"application/xml",
-				"", int64(len(premisBytes)),
+				"",
+				int64(len(premisBytes)),
 				"PREMIS",
 				"",
 				premisChecksum,
-				"SHA-512"))
-			structPhysical["metadata"] = append(structPhysical["metadata"], id)
-		}
-		amdSecs = append(amdSecs, sec)
+				"SHA-512"),
+		},
 	}
+	structPhysical["metadata"] = append(structPhysical["metadata"], id)
+	for _, ext := range premisNames.ExternalPaths {
+		id := "amdSec-ext-uuid-" + uuid.NewString()
+		sec.DigiprovMD = append(sec.DigiprovMD, newMDSec(
+			id,
+			"",
+			ext,
+			"URL",
+			"",
+			"application/xml",
+			"", int64(len(premisBytes)),
+			"PREMIS",
+			"",
+			premisChecksum,
+			"SHA-512"))
+		structPhysical["metadata"] = append(structPhysical["metadata"], id)
+	}
+	amdSecs = append(amdSecs, sec)
 
 	structMapPhysicalId := uuid.New()
 	structMapPhysicalIdString := "urn:uuid:" + structMapPhysicalId.String()

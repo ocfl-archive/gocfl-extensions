@@ -94,8 +94,6 @@ func ReadJsonL(extensionName string, fsys fs.FS, obj object.Object, version *inv
 		}
 		reader = r
 		defer func() { _ = r.Close() }()
-	case "none":
-		reader = f
 	}
 
 	data, err := io.ReadAll(reader)

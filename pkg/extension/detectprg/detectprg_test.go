@@ -56,17 +56,15 @@ func TestDetectorConcurrentAccess(t *testing.T) {
 	workers := 10
 	iterations := 20
 
-	for i := 0; i < workers; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < iterations; j++ {
+	for range workers {
+		wg.Go(func() {
+			for range iterations {
 				_, _ = d.CheckProgram(ProgramFFMpeg, "")
 				_, _ = d.CheckProgram(ProgramGhostscript, "")
 				_, _ = d.CheckProgram(ProgramMagickConvert, "")
 				_, _ = d.CheckProgram("unknown_tool", "")
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }

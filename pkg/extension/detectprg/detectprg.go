@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"maps"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -81,9 +82,7 @@ func NewDetector() *Detector {
 		cache:    make(map[string]checkResult),
 		programs: make(map[string]ProgramDef),
 	}
-	for k, v := range defaultProgramList {
-		d.programs[k] = v
-	}
+	maps.Copy(d.programs, defaultProgramList)
 	return d
 }
 

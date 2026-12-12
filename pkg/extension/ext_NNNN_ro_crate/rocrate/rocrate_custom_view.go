@@ -1,4 +1,4 @@
-// Custom view/summary objects for consumers of RO-CRATE metadata.
+// Package rocrate Custom view/summary objects for consumers of RO-CRATE metadata.
 package rocrate
 
 import (

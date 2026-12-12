@@ -22,7 +22,12 @@ func TestThumbnailInitConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("cannot create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func(path string) {
+		err := os.RemoveAll(path)
+		if err != nil {
+
+		}
+	}(tmpDir)
 
 	conf := &ConfigThumbnail{}
 	scriptFolder := filepath.Join(tmpDir, "scripts")

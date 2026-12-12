@@ -211,13 +211,23 @@ func copyMockExecutable(t *testing.T, src, dst string) {
 	if err != nil {
 		t.Fatalf("failed to open src %s: %v", src, err)
 	}
-	defer in.Close()
+	defer func(in *os.File) {
+		err := in.Close()
+		if err != nil {
+
+		}
+	}(in)
 
 	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0755)
 	if err != nil {
 		t.Fatalf("failed to create dst %s: %v", dst, err)
 	}
-	defer out.Close()
+	defer func(out *os.File) {
+		err := out.Close()
+		if err != nil {
+
+		}
+	}(out)
 
 	if _, err := io.Copy(out, in); err != nil {
 		t.Fatalf("failed to copy binary from %s to %s: %v", src, dst, err)
@@ -431,11 +441,11 @@ func TestIntegration_ConcurrentDeduplication(t *testing.T) {
 	workers := 8
 	iterations := 5
 
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		wg.Add(1)
 		go func(workerID int) {
 			defer wg.Done()
-			for j := 0; j < iterations; j++ {
+			for range iterations {
 				_, _ = detector.GetProgram(detectprg.ProgramFFMpeg, "", nil)
 				_, _ = detector.GetProgram(detectprg.ProgramFFProbe, "", nil)
 				_, _ = detector.GetProgram(detectprg.ProgramMagickConvert, "", nil)

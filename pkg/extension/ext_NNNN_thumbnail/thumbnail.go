@@ -2,6 +2,7 @@ package ext_NNNN_thumbnail
 
 import (
 	"context"
+	"slices"
 
 	"emperror.dev/errors"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
@@ -73,10 +74,8 @@ func (m *engine) GetFunctionByName(name string) (*function, error) {
 
 func (m *engine) GetFunctionByPronom(pronom string) (*function, error) {
 	for _, f := range m.Functions {
-		for _, pro := range f.pronoms {
-			if pro == pronom {
-				return f, nil
-			}
+		if slices.Contains(f.pronoms, pronom) {
+			return f, nil
 		}
 	}
 	return nil, errors.Errorf("Thumbnail.Source.%s does not exist", pronom)
