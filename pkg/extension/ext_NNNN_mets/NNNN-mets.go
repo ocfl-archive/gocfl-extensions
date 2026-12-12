@@ -14,7 +14,6 @@ import (
 	"io"
 	"io/fs"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 
@@ -123,53 +122,53 @@ type Mets struct {
 	//	descriptiveMetadataType string
 }
 
-func (me *Mets) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Extension {
-	me.logger = logger.With("extension", METSName)
-	return me
+func (mets *Mets) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Extension {
+	mets.logger = logger.With("extension", METSName)
+	return mets
 }
 
-func (me *Mets) Terminate() error {
+func (mets *Mets) Terminate() error {
 	return nil
 }
 
-func (me *Mets) Load(data jsontext.Value, extFS fs.FS) error {
-	if err := json.Unmarshal(data, me.MetsConfig); err != nil {
+func (mets *Mets) Load(data jsontext.Value, _ fs.FS) error {
+	if err := json.Unmarshal(data, mets.MetsConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal MetsConfig '%s'", string(data))
 	}
 	return nil
 }
 
-func (me *Mets) GetConfig() any {
-	return me.MetsConfig
+func (mets *Mets) GetConfig() any {
+	return mets.MetsConfig
 }
 
-func (me *Mets) IsRegistered() bool {
+func (mets *Mets) IsRegistered() bool {
 	return false
 }
 
-func (me *Mets) SetParams(params map[string]string) error {
+func (mets *Mets) SetParams(params map[string]string) error {
 	if params != nil {
 		name := fmt.Sprintf("ext-%s-%s", METSName, "descriptive-metadata")
 		if str, ok := params[name]; ok {
-			me.PrimaryDescriptiveMetadata = str
+			mets.PrimaryDescriptiveMetadata = str
 		}
 	}
 	return nil
 }
 
-func (me *Mets) SetFS(fsys fs.FS, create bool) {
+func (mets *Mets) SetFS(fsys fs.FS, _ bool) {
 	if sfs, ok := fsys.(appendfs.FS); ok {
-		me.fsys = sfs
+		mets.fsys = sfs
 	}
 }
 
-func (me *Mets) GetFS() fs.FS {
-	return me.fsys
+func (mets *Mets) GetFS() fs.FS {
+	return mets.fsys
 }
 
-func (me *Mets) GetName() string { return METSName }
+func (mets *Mets) GetName() string { return METSName }
 
-func (me *Mets) WriteConfig(fsys appendfs.FS) error {
+func (mets *Mets) WriteConfig(fsys appendfs.FS) error {
 	configWriter, err := writefs.Create(fsys, "config.json")
 	if err != nil {
 		return errors.Wrap(err, "cannot create config.json")
@@ -180,17 +179,15 @@ func (me *Mets) WriteConfig(fsys appendfs.FS) error {
 
 		}
 	}(configWriter)
-	if err := json.MarshalWrite(configWriter, me.MetsConfig, jsontext.WithIndent("   ")); err != nil {
+	if err := json.MarshalWrite(configWriter, mets.MetsConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
 	return nil
 }
 
-func (me *Mets) UpdateObjectBefore(object.VersionWriter) error {
+func (mets *Mets) UpdateObjectBefore(object.VersionWriter) error {
 	return nil
 }
-
-var regexpIntPath = regexp.MustCompile(`´(v[0-9]+)/content/(.+)/.+`)
 
 func checksumTypeToMets(t string) string {
 	// Adler-32 CRC32 HAVAL MD5 MNP SHA-1 SHA-256 SHA-384 SHA-512 TIGER WHIRLPOOL
@@ -238,7 +235,7 @@ type metaFileBase struct {
 
 */
 
-func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
+func (mets *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 	inventory := obj.GetObject().GetInventory()
 	extractor := obj.GetObject().GetExtractor()
 	defer func(extractor object.Extractor) {
@@ -286,46 +283,46 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 	}
 	var metsNames, premisNames *object.NamesStruct
 	var internalRelativePath, externalRelativePath, internalRelativePathCurrentVersion string
-	switch strings.ToLower(me.StorageType) {
+	switch strings.ToLower(mets.StorageType) {
 	case "area":
-		metsNames, err = obj.BuildNames([]string{me.MetsFile}, me.StorageName)
+		metsNames, err = obj.BuildNames([]string{mets.MetsFile}, mets.StorageName)
 		if err != nil {
-			return errors.Wrapf(err, "cannot build names for %s", me.MetsFile)
+			return errors.Wrapf(err, "cannot build names for %s", mets.MetsFile)
 		}
-		premisNames, err = obj.BuildNames([]string{me.PremisFile}, me.StorageName)
+		premisNames, err = obj.BuildNames([]string{mets.PremisFile}, mets.StorageName)
 		if err != nil {
-			return errors.Wrapf(err, "cannot build names for %s", me.PremisFile)
+			return errors.Wrapf(err, "cannot build names for %s", mets.PremisFile)
 		}
 	case "path":
 		path, err := obj.GetObject().GetExtensionManager().GetAreaPath("content")
 		if err != nil {
 			return errors.Wrapf(err, "cannot get area path for '%s'", "content")
 		}
-		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, me.StorageName, me.MetsFile)), "/")
+		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, mets.StorageName, mets.MetsFile)), "/")
 		metsNames, err = obj.BuildNames([]string{metsName}, "")
 		if err != nil {
 			return errors.Wrapf(err, "cannot build names for %s", metsName)
 		}
-		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, me.StorageName, me.PremisFile)), "/")
+		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, mets.StorageName, mets.PremisFile)), "/")
 		premisNames, err = obj.BuildNames([]string{premisName}, "")
 		if err != nil {
 			return errors.Wrapf(err, "cannot build names for %s", premisName)
 		}
 	case "extension":
-		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(me.StorageName, fmt.Sprintf(me.MetsFile, obj.GetObject().GetInventory().GetID()))), "/")
+		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(mets.StorageName, fmt.Sprintf(mets.MetsFile, obj.GetObject().GetInventory().GetID()))), "/")
 		metsNames = &object.NamesStruct{
-			ExternalPaths: []string{me.MetsFile},
+			ExternalPaths: []string{mets.MetsFile},
 			InternalPath:  metsName,
 			ManifestPath:  "",
 		}
-		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(me.StorageName, fmt.Sprintf(me.PremisFile, obj.GetObject().GetInventory().GetID()))), "/")
+		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(mets.StorageName, fmt.Sprintf(mets.PremisFile, obj.GetObject().GetInventory().GetID()))), "/")
 		premisNames = &object.NamesStruct{
-			ExternalPaths: []string{me.PremisFile},
+			ExternalPaths: []string{mets.PremisFile},
 			InternalPath:  premisName,
 			ManifestPath:  "",
 		}
 	default:
-		return errors.Errorf("unsupported storage type '%s'", me.StorageType)
+		return errors.Errorf("unsupported storage type '%s'", mets.StorageType)
 	}
 	if len(premisNames.ExternalPaths) == 0 {
 		return errors.Errorf("no external path for premis file")
@@ -872,12 +869,12 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 		}
 	}
 
-	if me.PrimaryDescriptiveMetadata != "" {
+	if mets.PrimaryDescriptiveMetadata != "" {
 		var metaFilename string
 		var metaType string
 		var metaArea string
 
-		parts := strings.Split(me.PrimaryDescriptiveMetadata, ":")
+		parts := strings.Split(mets.PrimaryDescriptiveMetadata, ":")
 		switch len(parts) {
 		case 2:
 			metaType = parts[0]
@@ -888,7 +885,7 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 				if path, ok := contentSubPath[metaArea]; ok {
 					metaFilename = filepath.ToSlash(filepath.Join(path.Path, parts[1]))
 				} else {
-					return errors.Errorf("cannot find content sub path '%s' for file '%s'", metaArea, me.PrimaryDescriptiveMetadata)
+					return errors.Errorf("cannot find content sub path '%s' for file '%s'", metaArea, mets.PrimaryDescriptiveMetadata)
 				}
 			}
 		case 3:
@@ -897,10 +894,10 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 			if path, ok := contentSubPath[metaArea]; ok {
 				metaFilename = filepath.ToSlash(filepath.Join(path.Path, parts[2]))
 			} else {
-				return errors.Errorf("cannot find content sub path '%s' for file '%s'", metaArea, me.PrimaryDescriptiveMetadata)
+				return errors.Errorf("cannot find content sub path '%s' for file '%s'", metaArea, mets.PrimaryDescriptiveMetadata)
 			}
 		default:
-			return errors.Errorf("invalid descriptive metadata '%s'", me.PrimaryDescriptiveMetadata)
+			return errors.Errorf("invalid descriptive metadata '%s'", mets.PrimaryDescriptiveMetadata)
 		}
 		var found *ocflinventory.FileMetadata
 		var foundChecksum string
@@ -917,7 +914,7 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 		}
 
 		if found == nil {
-			return errors.Errorf("cannot find descriptive metadata file '%s'", me.PrimaryDescriptiveMetadata)
+			return errors.Errorf("cannot find descriptive metadata file '%s'", mets.PrimaryDescriptiveMetadata)
 		}
 		metaType = strings.ToUpper(metaType)
 		var otherMetaType string
@@ -1248,13 +1245,13 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 		XMLXLinkNS:        "http://www.w3.org/1999/xlink",
 		XMLNSXSI:          "http://www.w3.org/2001/XMLSchema-instance",
 		XSISchemaLocation: "http://www.loc.gov/METS/\nschemas/mets.xsd\nhttp://www.w3.org/1999/xlink\nschemas/xlink.xsd",
-		MetsType: &mets2.MetsType{
+		Type: &mets2.Type{
 			XMLName:     xml.Name{},
 			OBJIDAttr:   metadata.ID,
 			LABELAttr:   fmt.Sprintf("METS Container for Object %s version %s - %s", metadata.ID, head, v.GetMessage()),
 			TYPEAttr:    "AIP",
 			PROFILEAttr: "http://www.ra.ee/METS/v01/IP.xml",
-			MetsHdr: &mets2.MetsHdr{
+			MetsHdr: &mets2.Hdr{
 				XMLName:          xml.Name{},
 				CREATEDATEAttr:   v.GetCreated().Format("2006-01-02T15:04:05"),
 				RECORDSTATUSAttr: "NEW",
@@ -1285,7 +1282,7 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 					},
 				},
 				AltRecordID: nil,
-				MetsDocumentID: &mets2.MetsDocumentID{
+				MetsDocumentID: &mets2.DocumentID{
 					XMLName: xml.Name{},
 					Value:   "mets.xml",
 				},
@@ -1305,28 +1302,28 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 		return errors.Wrap(err, "cannot marshal METS")
 	}
 
-	switch strings.ToLower(me.StorageType) {
+	switch strings.ToLower(mets.StorageType) {
 	case "area":
-		metsName := me.MetsFile
-		premisName := me.PremisFile
+		metsName := mets.MetsFile
+		premisName := mets.PremisFile
 
 		//		if err := object.AddReader(io.NopCloser(bytes.NewBuffer(metsBytes)), []string{metsName}, area, true, false); err != nil {
-		if err := obj.AddData(metsBytes, metsName, false, me.StorageName, true, false); err != nil {
+		if err := obj.AddData(metsBytes, metsName, false, mets.StorageName, true, false); err != nil {
 			return errors.Wrapf(err, "cannot write '%s'", metsName)
 		}
-		if _, err := obj.AddReader(io.NopCloser(bytes.NewBuffer(premisBytes)), []string{premisName}, me.StorageName, true, false); err != nil {
+		if _, err := obj.AddReader(io.NopCloser(bytes.NewBuffer(premisBytes)), []string{premisName}, mets.StorageName, true, false); err != nil {
 			return errors.Wrapf(err, "cannot write '%s'", premisName)
 		}
 		//		if err := object.AddReader(io.NopCloser(bytes.NewBuffer(specs.METSXSD)), []string{"schemas/mets.xsd"}, area, true, false); err != nil {
-		if err := obj.AddData(specs.METSXSD, "schemas/mets.xsd", true, me.StorageName, true, false); err != nil {
+		if err := obj.AddData(specs.METSXSD, "schemas/mets.xsd", true, mets.StorageName, true, false); err != nil {
 			return errors.Wrapf(err, "cannot write '%s'", "schemas/mets.xsd")
 		}
 		//		if err := object.AddReader(io.NopCloser(bytes.NewBuffer(specs.PremisXSD)), []string{"schemas/premis.xsd"}, area, true, false); err != nil {
-		if err := obj.AddData(specs.PremisXSD, "schemas/premis.xsd", true, me.StorageName, true, false); err != nil {
+		if err := obj.AddData(specs.PremisXSD, "schemas/premis.xsd", true, mets.StorageName, true, false); err != nil {
 			return errors.Wrapf(err, "cannot write '%s'", "schemas/premis.xsd")
 		}
 		//if err := object.AddReader(io.NopCloser(bytes.NewBuffer(specs.XLinkXSD)), []string{"schemas/xlink.xsd"}, area, true, false); err != nil {
-		if err := obj.AddData(specs.XLinkXSD, "schemas/xlink.xsd", true, me.StorageName, true, false); err != nil {
+		if err := obj.AddData(specs.XLinkXSD, "schemas/xlink.xsd", true, mets.StorageName, true, false); err != nil {
 			return errors.Wrapf(err, "cannot write '%s'", "schemas/xlink.xsd")
 		}
 	case "path":
@@ -1334,8 +1331,8 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 		if err != nil {
 			return errors.Wrapf(err, "cannot get area path for '%s'", "content")
 		}
-		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, me.StorageName, me.MetsFile)), "/")
-		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, me.StorageName, me.PremisFile)), "/")
+		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, mets.StorageName, mets.MetsFile)), "/")
+		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(path, mets.StorageName, mets.PremisFile)), "/")
 
 		//		if err := object.AddReader(io.NopCloser(bytes.NewBuffer(metsBytes)), []string{metsName}, area, true, false); err != nil {
 		if err := obj.AddData(metsBytes, metsName, false, "", true, false); err != nil {
@@ -1357,25 +1354,25 @@ func (me *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 			return errors.Wrapf(err, "cannot write '%s'", "schemas/xlink.xsd")
 		}
 	case "extension":
-		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(me.StorageName, fmt.Sprintf(me.MetsFile, obj.GetObject().GetInventory().GetID()))), "/")
-		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(me.StorageName, fmt.Sprintf(me.PremisFile, obj.GetObject().GetInventory().GetID()))), "/")
-		if _, err := writefs.WriteFile(me.fsys, metsName, metsBytes); err != nil {
-			return errors.Wrapf(err, "cannot write file '%v/%s'", me.fsys, metsName)
+		metsName := strings.TrimLeft(filepath.ToSlash(filepath.Join(mets.StorageName, fmt.Sprintf(mets.MetsFile, obj.GetObject().GetInventory().GetID()))), "/")
+		premisName := strings.TrimLeft(filepath.ToSlash(filepath.Join(mets.StorageName, fmt.Sprintf(mets.PremisFile, obj.GetObject().GetInventory().GetID()))), "/")
+		if _, err := writefs.WriteFile(mets.fsys, metsName, metsBytes); err != nil {
+			return errors.Wrapf(err, "cannot write file '%v/%s'", mets.fsys, metsName)
 		}
-		if _, err := writefs.WriteFile(me.fsys, premisName, metsBytes); err != nil {
-			return errors.Wrapf(err, "cannot write file '%v/%s'", me.fsys, premisName)
+		if _, err := writefs.WriteFile(mets.fsys, premisName, metsBytes); err != nil {
+			return errors.Wrapf(err, "cannot write file '%v/%s'", mets.fsys, premisName)
 		}
-		if _, err := writefs.WriteFile(me.fsys, "schemas/mets.xsd", specs.METSXSD); err != nil {
-			return errors.Wrapf(err, "cannot write file '%v/%s'", me.fsys, "schemas/mets.xsd")
+		if _, err := writefs.WriteFile(mets.fsys, "schemas/mets.xsd", specs.METSXSD); err != nil {
+			return errors.Wrapf(err, "cannot write file '%v/%s'", mets.fsys, "schemas/mets.xsd")
 		}
-		if _, err := writefs.WriteFile(me.fsys, "schemas/premis.xsd", specs.PremisXSD); err != nil {
-			return errors.Wrapf(err, "cannot write file '%v/%s'", me.fsys, "schemas/premis.xsd")
+		if _, err := writefs.WriteFile(mets.fsys, "schemas/premis.xsd", specs.PremisXSD); err != nil {
+			return errors.Wrapf(err, "cannot write file '%v/%s'", mets.fsys, "schemas/premis.xsd")
 		}
-		if _, err := writefs.WriteFile(me.fsys, "schemas/xlink.xsd", specs.XLinkXSD); err != nil {
-			return errors.Wrapf(err, "cannot write file '%v/%s'", me.fsys, "schemas/xlink.xsd")
+		if _, err := writefs.WriteFile(mets.fsys, "schemas/xlink.xsd", specs.XLinkXSD); err != nil {
+			return errors.Wrapf(err, "cannot write file '%v/%s'", mets.fsys, "schemas/xlink.xsd")
 		}
 	default: // cannot happen here
-		return errors.Errorf("unsupported storage type '%s'", me.StorageType)
+		return errors.Errorf("unsupported storage type '%s'", mets.StorageType)
 	}
 
 	return nil

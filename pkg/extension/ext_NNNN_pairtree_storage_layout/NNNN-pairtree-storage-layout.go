@@ -57,7 +57,7 @@ func (sl *StorageLayoutPairTree) WithLogger(logger ocfllogger.OCFLLogger) extens
 	return sl
 }
 
-func (sl *StorageLayoutPairTree) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *StorageLayoutPairTree) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.StorageLayoutPairTreeConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal StorageLayoutPairTreeConfig '%s'", string(data))
 	}
@@ -107,7 +107,7 @@ func (sl *StorageLayoutPairTree) WriteLayout(fsys appendfs.FS) error {
 	return nil
 }
 
-func (sl *StorageLayoutPairTree) SetFS(fsys fs.FS, create bool) {}
+func (sl *StorageLayoutPairTree) SetFS(_ fs.FS, _ bool) {}
 
 type StorageLayoutPairTreeConfig struct {
 	*extensiontypes.Config
@@ -154,7 +154,7 @@ func (sl *StorageLayoutPairTree) WriteConfig(fsys appendfs.FS) error {
 	return nil
 }
 
-func (sl *StorageLayoutPairTree) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
+func (sl *StorageLayoutPairTree) BuildStorageRootPath(_ storageroot.StorageRoot, id string) (string, error) {
 	id = sl.idEncode(id)
 	var dirparts []string
 	numParts := int(math.Ceil(float64(len(id)) / float64(sl.ShortyLength)))

@@ -212,7 +212,7 @@ func TestNewGocflSummary(t *testing.T) {
 type metadataTest struct {
 	label        string
 	testData     []byte
-	summary      RocrateSummary
+	summary      Summary
 	gocflSummary GocflSummary
 }
 
@@ -220,7 +220,7 @@ var metadataTests = []metadataTest{
 	{
 		label:    "empty",
 		testData: emptyCrate,
-		summary: RocrateSummary{
+		summary: Summary{
 			ID:            "./",
 			Name:          []string{},
 			Type:          []string{"Dataset"},
@@ -252,7 +252,7 @@ var metadataTests = []metadataTest{
 	{
 		label:    "afternoon drinks",
 		testData: afternoonDrinks,
-		summary: RocrateSummary{
+		summary: Summary{
 			ID:   "./RC0E772B3021E7E40C2BBDE657",
 			Name: []string{"A study of my afternoon drinks"},
 			Type: []string{"Dataset"},
@@ -297,7 +297,7 @@ var metadataTests = []metadataTest{
 	{
 		label:    "tape artifacts",
 		testData: tapeArtifacts,
-		summary: RocrateSummary{
+		summary: Summary{
 			ID:   "https://doi.org/10.5281/zenodo.10057813",
 			Name: []string{"Tape Artifacts (Tape Transfer Artifacts from an Investigation of Digital Preservation Storage Strategies)"},
 			Type: []string{"Dataset"},
@@ -348,7 +348,7 @@ var metadataTests = []metadataTest{
 	{
 		label:    "simple",
 		testData: simpleCrate,
-		summary: RocrateSummary{
+		summary: Summary{
 			ID:            "./",
 			Name:          []string{"My Research Object"},
 			Type:          []string{"Dataset"},
@@ -380,7 +380,7 @@ var metadataTests = []metadataTest{
 	{
 		label:    "sample",
 		testData: sampleCrate,
-		summary: RocrateSummary{
+		summary: Summary{
 			ID:            "./",
 			Name:          []string{"Introduction to Text Analysis in Python"},
 			Type:          []string{"Dataset"},
@@ -412,7 +412,7 @@ var metadataTests = []metadataTest{
 	{
 		label:    "galaxy",
 		testData: galaxyCrate,
-		summary: RocrateSummary{
+		summary: Summary{
 			ID: "./",
 			Name: []string{
 				"Demo Crate",

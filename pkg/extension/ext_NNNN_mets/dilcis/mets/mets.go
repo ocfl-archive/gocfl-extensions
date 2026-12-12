@@ -11,7 +11,7 @@ type Mets struct {
 	XMLNSXSI          string   `xml:"xmlns:xsi,attr"`
 	XSISchemaLocation string   `xml:"xsi:schemaLocation,attr"`
 	XMLXLinkNS        string   `xml:"xmlns:xlink,attr"`
-	*MetsType
+	*Type
 }
 
 // Note ...
@@ -41,7 +41,7 @@ type AltRecordID struct {
 }
 
 // MetsDocumentID ...
-type MetsDocumentID struct {
+type DocumentID struct {
 	XMLName  xml.Name `xml:"metsDocumentID"`
 	IDAttr   string   `xml:"ID,attr,omitempty"`
 	TYPEAttr string   `xml:"TYPE,attr,omitempty"`
@@ -49,16 +49,16 @@ type MetsDocumentID struct {
 }
 
 // MetsHdr ...
-type MetsHdr struct {
-	XMLName          xml.Name        `xml:"metsHdr"`
-	IDAttr           string          `xml:"ID,attr,omitempty"`
-	ADMIDAttr        []string        `xml:"ADMID,attr,omitempty"`
-	CREATEDATEAttr   string          `xml:"CREATEDATE,attr,omitempty"`
-	LASTMODDATEAttr  string          `xml:"LASTMODDATE,attr,omitempty"`
-	RECORDSTATUSAttr string          `xml:"RECORDSTATUS,attr,omitempty"`
-	Agent            []*Agent        `xml:"agent"`
-	AltRecordID      []*AltRecordID  `xml:"altRecordID"`
-	MetsDocumentID   *MetsDocumentID `xml:"metsDocumentID"`
+type Hdr struct {
+	XMLName          xml.Name       `xml:"metsHdr"`
+	IDAttr           string         `xml:"ID,attr,omitempty"`
+	ADMIDAttr        []string       `xml:"ADMID,attr,omitempty"`
+	CREATEDATEAttr   string         `xml:"CREATEDATE,attr,omitempty"`
+	LASTMODDATEAttr  string         `xml:"LASTMODDATE,attr,omitempty"`
+	RECORDSTATUSAttr string         `xml:"RECORDSTATUS,attr,omitempty"`
+	Agent            []*Agent       `xml:"agent"`
+	AltRecordID      []*AltRecordID `xml:"altRecordID"`
+	MetsDocumentID   *DocumentID    `xml:"metsDocumentID"`
 }
 
 // FileGrp ...
@@ -82,14 +82,14 @@ type StructLink struct {
 
 // MetsType is metsType: Complex Type for METS Sections
 // A METS document consists of seven possible subsidiary sections: metsHdr (METS document header), dmdSec (descriptive metadata section), amdSec (administrative metadata section), fileGrp (file inventory group), structLink (structural map linking), structMap (structural map) and behaviorSec (behaviors section).
-type MetsType struct {
+type Type struct {
 	XMLName     xml.Name           `xml:"metsType"`
 	IDAttr      string             `xml:"ID,attr,omitempty"`
 	OBJIDAttr   string             `xml:"OBJID,attr,omitempty"`
 	LABELAttr   string             `xml:"LABEL,attr,omitempty"`
 	TYPEAttr    string             `xml:"TYPE,attr,omitempty"`
 	PROFILEAttr string             `xml:"PROFILE,attr,omitempty"`
-	MetsHdr     *MetsHdr           `xml:"metsHdr"`
+	MetsHdr     *Hdr               `xml:"metsHdr"`
 	DmdSec      []*MdSecType       `xml:"dmdSec"`
 	AmdSec      []*AmdSecType      `xml:"amdSec"`
 	FileSec     *FileSec           `xml:"fileSec"`

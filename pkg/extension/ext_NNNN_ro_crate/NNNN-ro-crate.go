@@ -159,7 +159,7 @@ func (rc *ROCrateFile) GetName() string {
 	return ROCrateFileName
 }
 
-func (rc *ROCrateFile) Load(data jsontext.Value, extFS fs.FS) error {
+func (rc *ROCrateFile) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, rc.ROCrateFileConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal ROCrateFileConfig '%s'", string(data))
 	}
@@ -345,7 +345,7 @@ func (rc *ROCrateFile) StreamObject(
 	obj object.VersionWriter,
 	reader io.Reader,
 	stateFiles []string,
-	dest string,
+	_ string,
 ) error {
 	if !rc.enabled {
 		return nil
@@ -353,8 +353,8 @@ func (rc *ROCrateFile) StreamObject(
 	if !rc.findROCrateMeta(stateFiles) {
 		return nil
 	}
-	inventory := obj.GetObject().GetInventory()
-	if inventory == nil {
+	inv := obj.GetObject().GetInventory()
+	if inv == nil {
 		return errors.New("no inventory available")
 	}
 	metaCopy, err := copyStream(reader)
@@ -377,7 +377,7 @@ func (rc *ROCrateFile) StreamObject(
 	if err := rc.writeMetafile(obj, string(metaBytes)); err != nil {
 		return errors.Wrapf(err, "cannot write metafile")
 	}
-	head := inventory.GetHead()
+	head := inv.GetHead()
 	if head.IsValid() {
 		rc.info[head.String()] = metaBytes
 	}

@@ -248,15 +248,15 @@ func (sl *Indexer) GetMetadata(sourceFS fs.FS, obj object.Object) (map[string]an
 	var err error
 	var result = map[string]any{}
 
-	inventory := obj.GetInventory()
-	manifest := inventory.GetManifest()
+	inv := obj.GetInventory()
+	manifest := inv.GetManifest()
 	path2digest := map[string]string{}
 	for checksum, names := range manifest.Iterate() {
 		for _, name := range names {
 			path2digest[name] = checksum
 		}
 	}
-	for v, ver := range inventory.GetVersions().Iterate() {
+	for v, ver := range inv.GetVersions().Iterate() {
 		//for v := range inventory.GetVersions().GetVersionNumbers() {
 		if ver.InCreation() {
 			continue
@@ -310,8 +310,8 @@ func (sl *Indexer) StreamObject(object object.VersionWriter, reader io.Reader, s
 		return errors.New("Please enable indexer in config file")
 	}
 
-	inventory := object.GetObject().GetInventory()
-	head := inventory.GetHead()
+	inv := object.GetObject().GetInventory()
+	head := inv.GetHead()
 	if _, ok := sl.buffer[head.String()]; !ok {
 		sl.buffer[head.String()] = &bytes.Buffer{}
 	}
@@ -351,7 +351,7 @@ func (sl *Indexer) StreamObject(object object.VersionWriter, reader io.Reader, s
 	}
 	if result != nil && sl.writer != nil {
 		var indexerline = indexerLine{
-			Path:    filepath.ToSlash(inventory.BuildManifestName(dest)),
+			Path:    filepath.ToSlash(inv.BuildManifestName(dest)),
 			Indexer: result,
 		}
 		data, err := json.Marshal(indexerline)

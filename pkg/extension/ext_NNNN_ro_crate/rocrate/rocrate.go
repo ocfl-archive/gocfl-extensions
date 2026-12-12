@@ -293,7 +293,7 @@ func (c *Crate) String() string {
 }
 
 // RocrateSummary is a summary of the RO-CRATE metadata.
-type RocrateSummary struct {
+type Summary struct {
 	ID            string   `json:"id"`
 	Name          []string `json:"name"`
 	Type          []string `json:"type"`
@@ -309,8 +309,8 @@ type RocrateSummary struct {
 }
 
 // NewSummary returns an initialized RocrateSummary.
-func NewSummary() RocrateSummary {
-	return RocrateSummary{
+func NewSummary() Summary {
+	return Summary{
 		ID:            "",
 		Name:          []string{},
 		Type:          []string{},
@@ -326,17 +326,17 @@ func NewSummary() RocrateSummary {
 	}
 }
 
-func newSummary() RocrateSummary {
+func newSummary() Summary {
 	return NewSummary()
 }
 
 // ToJSON serializes RocrateSummary to formatted JSON.
-func (rSummary RocrateSummary) ToJSON() ([]byte, error) {
+func (rSummary Summary) ToJSON() ([]byte, error) {
 	return json.MarshalIndent(rSummary, "", " ")
 }
 
 // String provides a string representation of RocrateSummary.
-func (rSummary RocrateSummary) String() string {
+func (rSummary Summary) String() string {
 	b, err := rSummary.ToJSON()
 	if err != nil {
 		return fmt.Sprintf("RocrateSummary{ID: %q}", rSummary.ID)
@@ -345,7 +345,7 @@ func (rSummary RocrateSummary) String() string {
 }
 
 // Summary maps RO-CRATE metadata to a summary object.
-func (c *Crate) Summary() (RocrateSummary, error) {
+func (c *Crate) Summary() (Summary, error) {
 	summary := NewSummary()
 	if len(c.Graph) == 0 {
 		return summary, nil

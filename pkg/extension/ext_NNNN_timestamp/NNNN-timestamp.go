@@ -66,7 +66,7 @@ func (sl *Timestamp) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Ext
 	return sl
 }
 
-func (sl *Timestamp) Load(data jsontext.Value, extFS fs.FS) error {
+func (sl *Timestamp) Load(data jsontext.Value, _ fs.FS) error {
 	if err := json.Unmarshal(data, sl.TimestampConfig); err != nil {
 		return errors.Wrapf(err, "cannot unmarshal TimestampConfig '%s'", string(data))
 	}
@@ -189,7 +189,7 @@ func (sl *Timestamp) IsRegistered() bool {
 	return false
 }
 
-func (sl *Timestamp) SetFS(fsys fs.FS, create bool) {
+func (sl *Timestamp) SetFS(fsys fs.FS, _ bool) {
 	if sfs, ok := fsys.(appendfs.FS); ok {
 		sl.fsys = sfs
 	}
