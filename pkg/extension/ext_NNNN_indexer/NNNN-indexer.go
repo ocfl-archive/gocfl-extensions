@@ -42,11 +42,11 @@ var IndexerDoc string
 
 func init() {
 	extension.RegisterExtensionObject(IndexerName, func() (extensiontypes.Extension, error) {
-		return NewIndexer(&ironmaiden.IndexerConfig{}, false), nil
+		return NewIndexer(&ironmaiden.Config{}, false), nil
 	}, GetIndexerParams, &IndexerDoc)
 }
 
-func Init(conf *ironmaiden.IndexerConfig, localCache bool, logger ocfllogger.OCFLLogger) {
+func Init(conf *ironmaiden.Config, localCache bool, logger ocfllogger.OCFLLogger) {
 	extension.RegisterExtensionObject(IndexerName, func() (extensiontypes.Extension, error) {
 		indexer := NewIndexer(conf, localCache)
 		return indexer.WithLogger(logger), nil
@@ -80,7 +80,7 @@ func GetIndexerParams() ([]*extension.ExternalParam, error) {
 	return []*extension.ExternalParam{}, nil
 }
 
-func NewIndexer(conf *ironmaiden.IndexerConfig, localCache bool) *Indexer {
+func NewIndexer(conf *ironmaiden.Config, localCache bool) *Indexer {
 	var config = &IndexerConfig{
 		Config: &extensiontypes.Config{
 			ExtensionName: IndexerName,
@@ -118,7 +118,7 @@ type Indexer struct {
 	logger              ocfllogger.OCFLLogger
 	availableActions    []string
 	indexerCloser       io.Closer
-	indexerActionConfig *ironmaiden.IndexerConfig
+	indexerActionConfig *ironmaiden.Config
 }
 
 func (sl *Indexer) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Extension {

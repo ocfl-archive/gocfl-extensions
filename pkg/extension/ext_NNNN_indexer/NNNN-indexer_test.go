@@ -167,7 +167,7 @@ func TestIndexer_GetMetadata(t *testing.T) {
 	err = versionWriter.Close()
 	require.NoError(t, err)
 
-	indexer := NewIndexer(&ironmaiden.IndexerConfig{}, false)
+	indexer := NewIndexer(&ironmaiden.Config{}, false)
 	indexer.StorageType = "extension"
 	indexer.StorageName = "metadata"
 	metadata, err := indexer.GetMetadata(objFS, obj)

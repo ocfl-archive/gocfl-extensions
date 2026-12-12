@@ -464,7 +464,7 @@ func TestIntegration_IndexerAutoconfig(t *testing.T) {
 	// Reset default detector cache to ensure fresh scan
 	detectprg.ClearCache()
 
-	conf := &ironmaiden.IndexerConfig{
+	conf := &ironmaiden.Config{
 		FFMPEG: ironmaiden.ConfigFFMPEG{
 			Enabled: true,
 		},

@@ -24,7 +24,7 @@ import (
 
 // Autoconfig optimizes the IndexerConfig based on available system tools and running services,
 // using the centralized deduplicated detectprg detector.
-func Autoconfig(conf *ironmaiden.IndexerConfig, logger ocfllogger.OCFLLogger) (types.MiniConfig, error) {
+func Autoconfig(conf *ironmaiden.Config, logger ocfllogger.OCFLLogger) (types.MiniConfig, error) {
 	if conf == nil {
 		return types.MiniConfig{}, nil
 	}

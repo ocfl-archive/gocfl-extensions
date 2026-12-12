@@ -1,6 +1,6 @@
 module github.com/ocfl-archive/gocfl-extensions
 
-go 1.27
+go 1.27.4
 
 require (
 	emperror.dev/errors v0.8.1
@@ -17,7 +17,7 @@ require (
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
 	github.com/ocfl-archive/filesystem v1.0.20
 	github.com/ocfl-archive/gocfl/v3 v3.0.19
-	github.com/ocfl-archive/indexer/v3 v3.0.49
+	github.com/ocfl-archive/indexer/v3 v3.0.50
 	github.com/rs/zerolog v1.35.1
 	github.com/santhosh-tekuri/jsonschema/v5 v5.3.1
 	github.com/spf13/afero v1.16.1
@@ -44,7 +44,7 @@ require (
 	github.com/golang/protobuf v1.5.4 // indirect
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/google/certificate-transparency-go v1.5.0 // indirect
-	github.com/google/flatbuffers v25.12.19+incompatible // indirect
+	github.com/google/flatbuffers v26.12.11+incompatible // indirect
 	github.com/gosimple/unidecode v1.0.1 // indirect
 	github.com/je4/goffmpeg v0.0.0-20220114092308-33ab9986404d // indirect
 	github.com/je4/trustutil/v2 v2.0.32 // indirect
@@ -85,7 +85,7 @@ require (
 	go.opentelemetry.io/otel/log v1.48.0 // indirect
 	go.opentelemetry.io/otel/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
-	go.step.sm/crypto v0.93.0 // indirect
+	go.step.sm/crypto v0.94.0 // indirect
 	go.ub.unibas.ch/cloud/certloader/v2 v2.0.30 // indirect
 	go.ub.unibas.ch/cloud/certloader/v3 v3.0.3 // indirect
 	go.ub.unibas.ch/cloud/genericproto/v2 v2.0.5 // indirect
@@ -94,7 +94,7 @@ require (
 	go.ub.unibas.ch/cloud/minivaultclient v1.0.16 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
-	golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152 // indirect
+	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect

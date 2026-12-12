@@ -52,8 +52,8 @@ github.com/gomiran/volmgmt v0.0.0-20221201020756-5e535b6f4941 h1:ZcumgB27TvDfPi1
 github.com/gomiran/volmgmt v0.0.0-20221201020756-5e535b6f4941/go.mod h1:eE9h+vj/ciSF3St8U4FJQ+Ovv1a8SOgT0FeixGuRRfQ=
 github.com/google/certificate-transparency-go v1.5.0 h1:8H51vTwbhS/AasXonyvqH6P6rcw4eeU+7PNSS1N5qTA=
 github.com/google/certificate-transparency-go v1.5.0/go.mod h1:jG1h/TDzulhAc+T7bPxCdDlx1wgVoVrZEEH1z/ioy+8=
-github.com/google/flatbuffers v25.12.19+incompatible h1:haMV2JRRJCe1998HeW/p0X9UaMTK6SDo0ffLn2+DbLs=
-github.com/google/flatbuffers v25.12.19+incompatible/go.mod h1:1AeVuKshWv4vARoZatz6mlQ0JxURH0Kv5+zNeJKJCa8=
+github.com/google/flatbuffers v26.12.11+incompatible h1:TVKk3nLUT45eQ4npklf+PGqb8puLu1zpybP692IaVtk=
+github.com/google/flatbuffers v26.12.11+incompatible/go.mod h1:1AeVuKshWv4vARoZatz6mlQ0JxURH0Kv5+zNeJKJCa8=
 github.com/google/go-cmp v0.5.5/go.mod h1:v8dTdLbMG2kIc/vJvl+f65V22dbkXbowE6jgT/gNBxE=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
@@ -106,8 +106,8 @@ github.com/ocfl-archive/filesystem v1.0.20 h1:/a7kj7nYro/d+K0iQH6O/xaMod1I2Lqz1L
 github.com/ocfl-archive/filesystem v1.0.20/go.mod h1:iV3Q9PsC4GJAG6FTFnMr60BrzN9QXnKm5UnFbRAWE0Q=
 github.com/ocfl-archive/gocfl/v3 v3.0.19 h1:caG8Ec+XdHY4rU9n9XDsX97NjhLU5uyVIqmUXeUTitU=
 github.com/ocfl-archive/gocfl/v3 v3.0.19/go.mod h1:I50uSeriy9G4GNWYB2YtkUnya6UzpHfr8eAb7QxjGVs=
-github.com/ocfl-archive/indexer/v3 v3.0.49 h1:658uWbSnQgBCkwTS4h1kFK93U9TNIp7IE9WL318V3vg=
-github.com/ocfl-archive/indexer/v3 v3.0.49/go.mod h1:5IcXTBnYi3GEYPT8Gjd95ZSA7QHV8J6DWX4JeGBIQUw=
+github.com/ocfl-archive/indexer/v3 v3.0.50 h1:tW1StEO+N3kV43od+rpbNOCjK9+9jDiaPRGP6PFfl+0=
+github.com/ocfl-archive/indexer/v3 v3.0.50/go.mod h1:dzLu54ZJE/q56JHeDpGstNj8LRR3iz4jLyBRqO3Knec=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7 h1:lDH9UUVJtmYCjyT0CI4q8xvlXPxeZ0gYCVvWbmPlp88=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7/go.mod h1:HzydrMdWErDVzsI23lYNej1Htcns9BCg93Dk0bBINWk=
 github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58 h1:onHthvaw9LFnH4t2DcNVpwGmV9E1BkGknEliJkfwQj0=
@@ -181,8 +181,8 @@ go.opentelemetry.io/otel/metric v1.48.0 h1:cnE2xH39/AzZLwuCs5Z8f0y92kdskuAz25cSU
 go.opentelemetry.io/otel/metric v1.48.0/go.mod h1:sgzQ/mqhJzbrA2xUtO3Bh7bqoDwZxtuE1tXBJfS9Lhw=
 go.opentelemetry.io/otel/trace v1.48.0 h1:iHfNaHEbGEuR+KbEI9A53POz65oqZN4Et+QcRma2iGk=
 go.opentelemetry.io/otel/trace v1.48.0/go.mod h1:bwi5DwkYvU0t4AhGnAkfZ4YJDQosiB0zKnba7+bxvTU=
-go.step.sm/crypto v0.93.0 h1:eSVDiovOeiRqoJU60hBfCO7lm73cCkKcBC4tQvleRVI=
-go.step.sm/crypto v0.93.0/go.mod h1:3aHIHrFoSsU5DopOGXftb8jzIPmS6OaZ1JyiqsfDLYA=
+go.step.sm/crypto v0.94.0 h1:+Ti4YI8zYoY3MbesBnI2cBLxDTxc95Oip5ge4PaFuxg=
+go.step.sm/crypto v0.94.0/go.mod h1:9eyxaI3VxYL9O8o+GBOYn0JiGN9Z7f0NqYUr/Jgdr+o=
 go.ub.unibas.ch/cloud/certloader/v2 v2.0.30 h1:Cpq4BPXNsoj3V4XRvNXUVoLUqeNGzb5hcLG2+OEgTJo=
 go.ub.unibas.ch/cloud/certloader/v2 v2.0.30/go.mod h1:m53P/DPU4IrjNJ34a52ZULd8y16byLZ3mcqwYnmC3gQ=
 go.ub.unibas.ch/cloud/certloader/v3 v3.0.3 h1:u5ViLuX74pz+qZ/gV4nJEV09pXbU5g4v5ZldNNjn06w=
@@ -207,8 +207,8 @@ golang.org/x/crypto v0.0.0-20190308221718-c2843e01d9a2/go.mod h1:djNgcEr1/C05ACk
 golang.org/x/crypto v0.0.0-20210921155107-089bfa567519/go.mod h1:GvvjBRRGRdwPK5ydBHafDWAxML/pGHZbMvKqRZ5+Abc=
 golang.org/x/crypto v0.61.0 h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=
 golang.org/x/crypto v0.61.0/go.mod h1:TGXmdml0XUWQoOrnHpTCpkjJrNiVRC+uPNmK7V7E5Zs=
-golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152 h1:LXXejFFrndIFdGFpyE3oSRhrBGM+A9g8HC3Vdw61Kq4=
-golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152/go.mod h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=
+golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f h1:9XInO3BHJ9xLpOXYWKRPBYig5uAZhDldXvhC9HDAWoY=
+golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f/go.mod h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=
 golang.org/x/image v0.49.0 h1:Qtqdy1fMtVp/Lg1555q6Xv/m6KmImY62ehi5b+qsbxI=
 golang.org/x/image v0.49.0/go.mod h1:Z/n6QWDp5NMaE+pq/cGnoSYXTDNMrrvXbw32qa2azgM=
 golang.org/x/mod v0.6.0-dev.0.20220419223038-86c51ed26bb4/go.mod h1:jJ57K6gSWd91VN4djpZkiMVwK6gcyfeH4XE8wZrZaV4=

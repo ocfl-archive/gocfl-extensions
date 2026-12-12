@@ -16,7 +16,7 @@ func TestIndexerAutoconfig(t *testing.T) {
 		Result: regexp.MustCompile(`.*`),
 	})
 
-	conf := &ironmaiden.IndexerConfig{
+	conf := &ironmaiden.Config{
 		FFMPEG: ironmaiden.ConfigFFMPEG{
 			Enabled: true,
 		},
