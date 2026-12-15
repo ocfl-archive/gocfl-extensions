@@ -16,7 +16,7 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl/v3 v3.0.19
+	github.com/ocfl-archive/gocfl/v3 v3.0.20
 	github.com/ocfl-archive/indexer/v3 v3.0.50
 	github.com/rs/zerolog v1.35.1
 	github.com/santhosh-tekuri/jsonschema/v5 v5.3.1
@@ -65,6 +65,7 @@ require (
 	github.com/philhofer/fwd v1.2.1 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pkg/sftp v1.13.13 // indirect
+	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/richardlehane/characterize v1.0.0 // indirect
 	github.com/richardlehane/match v1.0.5 // indirect
 	github.com/richardlehane/mscfb v1.0.10 // indirect
@@ -92,6 +93,7 @@ require (
 	go.ub.unibas.ch/cloud/minikvstore v1.0.2 // indirect
 	go.ub.unibas.ch/cloud/miniresolverclient v1.0.5 // indirect
 	go.ub.unibas.ch/cloud/minivaultclient v1.0.16 // indirect
+	go.uber.org/atomic v1.12.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f // indirect
