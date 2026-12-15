@@ -202,8 +202,10 @@ func (sl *MetaFile) WriteConfig(fsys appendfs.FS) error {
 		sl.logger.Warn().Msg("metadata source is empty - no config file written")
 		return nil
 	}
-	if _, err := writefs.WriteFile(fsys, sl.MetaSchema, sl.schema); err != nil {
-		return errors.Wrapf(err, "cannot write schema to %v/%s", fsys, sl.MetaSchema)
+	if sl.MetaSchema != "" && sl.schema != nil {
+		if _, err := writefs.WriteFile(fsys, sl.MetaSchema, sl.schema); err != nil {
+			return errors.Wrapf(err, "cannot write schema to %v/%s", fsys, sl.MetaSchema)
+		}
 	}
 	configWriter, err := writefs.Create(fsys, "config.json")
 	if err != nil {
