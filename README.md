@@ -73,7 +73,7 @@ For **active** use, complex extensions must be manually initialized. The followi
 ext_NNNN_indexer.Init(addr, &conf.Indexer, localCache, logger)
 ```
 
-> **Note:** Compiling with YARA-X support requires CGO to be enabled (`CGO_ENABLED=1`) and the `yarax` build tag to be set (e.g. `CGO_ENABLED=1 go build -tags yarax ...`).
+> **Note:** YARA-X is optional. To activate it, import the optional indexer module for side effects (`_ "github.com/ocfl-archive/indexer/v3/yarax"`) and build with CGO enabled and the `yarax` tag (`CGO_ENABLED=1 go build -tags yarax ...`). Without that import, the extension builds without YARA-X or its native library.
 
 ##### Metafile Extension
 ```go

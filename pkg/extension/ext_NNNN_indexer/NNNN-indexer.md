@@ -56,7 +56,7 @@ helpful. It is an aid to reporting as well as to preservation management.
         * **identify:** [Image Magick](https://imagemagick.org/) for image metadata extraction
         * **tika:** [Tika](https://tika.apache.org/) for metadata extraction of office files, pdf etc.
         * **fulltext:** [Tika](https://tika.apache.org/) for fulltext extraction of pdf files
-        * **yarax:** [YARA-X](https://virustotal.github.io/yara-x/) rule matching and metadata extraction (requires CGO and `yarax` build tag)
+        * **yarax:** [YARA-X](https://virustotal.github.io/yara-x/) rule matching and metadata extraction (optional module import, CGO, `yarax` build tag and native library required)
         * **...**
     * **Type:** array of strings
     * **Default:**
@@ -68,15 +68,21 @@ helpful. It is an aid to reporting as well as to preservation management.
 Make sure, that there's an indexer service available to use this extension for ingest.
 [gocfl](https://github.com/ocfl-archive/gocfl) comes with a build in service.
 
-### Building with YARA-X Support
+### Optional YARA-X Support
 
-The indexer compiles with YARA-X support only if CGO is enabled and the `yarax` build tag is specified during compilation:
+YARA-X is not a dependency of the standard indexer build. To enable it, include and blank-import the optional module in the application:
+
+```go
+import _ "github.com/ocfl-archive/indexer/v3/yarax"
+```
+
+Then compile with CGO enabled and the `yarax` build tag:
 
 ```bash
 CGO_ENABLED=1 go build -tags yarax ...
 ```
 
-Without CGO enabled (`CGO_ENABLED=1`) and the `yarax` build tag, YARA-X functionality is not compiled into the binary.
+The optional module currently requires the matching indexer `v3.0.51` release and the native `yara_x_capi` library. Publish that release before using the module outside the local workspace. Without the module import, YARA-X is not compiled into the binary; if YARA-X is enabled in the configuration, initialization returns an error.
 
 ## Procedure (tbd.)
 

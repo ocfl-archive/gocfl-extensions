@@ -23,10 +23,18 @@ For active use, this extension must be manually initialized.
 ext_NNNN_indexer.Init(addr, &conf.Indexer, localCache, logger)
 ```
 
-### Building with YARA-X Support
+### Optional YARA-X Support
 
-To compile the indexer with YARA-X support, CGO must be enabled and the `yarax` build tag must be set:
+YARA-X is not required for the standard build. To enable it, add the optional indexer module and import it for side effects in the application:
+
+```go
+import _ "github.com/ocfl-archive/indexer/v3/yarax"
+```
+
+Then compile with CGO and the `yarax` build tag:
 
 ```bash
 CGO_ENABLED=1 go build -tags yarax ...
 ```
+
+The optional module currently requires the matching indexer `v3.0.51` release and the native `yara_x_capi` library. Publish that indexer release before using the module outside the local workspace. If the optional module is not imported, the indexer extension works without YARA-X; enabling the `yarax` configuration in that case returns an initialization error.
