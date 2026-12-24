@@ -3,8 +3,10 @@ package ext_NNNN_indexer
 import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"io"
 	"io/fs"
 	"path"
+	"path/filepath"
 	"testing"
 
 	"github.com/ocfl-archive/filesystem/pkg/aferoFS"
@@ -115,6 +117,56 @@ func TestIndexer_Obfuscate(t *testing.T) {
 		require.Equal(t, "text/plain", idxRes.Mimetype)
 		require.Equal(t, "x-fmt/111", idxRes.Pronom)
 	}
+}
+
+func TestIndexerLoad_YaraXAction(t *testing.T) {
+	indexer := NewIndexer(&ironmaiden.Config{}, false)
+	err := indexer.Load(jsontext.Value(`{"actions":["yarax"]}`), nil)
+	require.NoError(t, err)
+	require.Equal(t, []string{"yarax"}, indexer.Actions)
+}
+
+func TestIndexer_YaraXInitializationError(t *testing.T) {
+	conf := &ironmaiden.Config{}
+	conf.YaraX.Enabled = true
+	indexer := NewIndexer(conf, false)
+	logger := ocfl.NewOCFLLogger(t.Context(), new(zerolog.New(io.Discard)), nil, "1.1", nil)
+	indexer.WithLogger(logger)
+
+	require.ErrorIs(t, indexer.indexerInitError, ironmaiden.ErrYaraXCgoRequired)
+	require.ErrorIs(t, indexer.StreamObject(nil, nil, nil, ""), ironmaiden.ErrYaraXCgoRequired)
+	require.ErrorIs(t, indexer.UpdateObjectAfter(nil), ironmaiden.ErrYaraXCgoRequired)
+}
+
+func TestIndexer_OtherInitializationError(t *testing.T) {
+	conf := &ironmaiden.Config{
+		NSRL: ironmaiden.ConfigNSRL{
+			Enabled: true,
+			Badger:  filepath.Join(t.TempDir(), "missing-nsrl-db"),
+		},
+	}
+	indexer := NewIndexer(conf, false)
+	logger := ocfl.NewOCFLLogger(t.Context(), new(zerolog.New(io.Discard)), nil, "1.1", nil)
+	indexer.WithLogger(logger)
+
+	require.Error(t, indexer.indexerInitError)
+	require.ErrorIs(t, indexer.indexerInitError, fs.ErrNotExist)
+	require.ErrorIs(t, indexer.StreamObject(nil, nil, nil, ""), fs.ErrNotExist)
+}
+
+func TestIndexer_StandardInitializationAndRetry(t *testing.T) {
+	conf := &ironmaiden.Config{}
+	conf.YaraX.Enabled = true
+	indexer := NewIndexer(conf, false)
+	logger := ocfl.NewOCFLLogger(t.Context(), new(zerolog.New(io.Discard)), nil, "1.1", nil)
+	indexer.WithLogger(logger)
+	require.ErrorIs(t, indexer.indexerInitError, ironmaiden.ErrYaraXCgoRequired)
+
+	indexer.indexerActionConfig = &ironmaiden.Config{}
+	indexer.WithLogger(logger)
+	require.NoError(t, indexer.indexerInitError)
+	require.NotNil(t, indexer.indexerActions)
+	require.Empty(t, indexer.availableActions)
 }
 
 func TestIndexer_GetMetadata(t *testing.T) {

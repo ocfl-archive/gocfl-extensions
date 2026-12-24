@@ -16,8 +16,8 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl/v3 v3.0.20
-	github.com/ocfl-archive/indexer/v3 v3.0.50
+	github.com/ocfl-archive/gocfl/v3 v3.0.21
+	github.com/ocfl-archive/indexer/v3 v3.0.52
 	github.com/rs/zerolog v1.35.1
 	github.com/santhosh-tekuri/jsonschema/v5 v5.3.1
 	github.com/spf13/afero v1.16.1
@@ -32,7 +32,6 @@ require (
 require (
 	emperror.dev/emperror v0.33.0 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
-	github.com/VirusTotal/yara-x/go v1.25.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dgraph-io/badger/v4 v4.9.6 // indirect
 	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
@@ -45,11 +44,12 @@ require (
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/google/certificate-transparency-go v1.5.0 // indirect
 	github.com/google/flatbuffers v26.12.11+incompatible // indirect
+	github.com/google/go-tpm v0.9.8 // indirect
 	github.com/gosimple/unidecode v1.0.1 // indirect
 	github.com/je4/goffmpeg v0.0.0-20220114092308-33ab9986404d // indirect
 	github.com/je4/trustutil/v2 v2.0.32 // indirect
 	github.com/je4/trustutil/v3 v3.0.4 // indirect
-	github.com/klauspost/compress v1.20.5 // indirect
+	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/klauspost/crc32 v1.3.0 // indirect
 	github.com/kr/fs v0.1.0 // indirect
@@ -80,13 +80,13 @@ require (
 	github.com/tamerh/xpath v1.0.0 // indirect
 	github.com/tink-crypto/tink-go/v2 v2.9.0 // indirect
 	github.com/tinylib/msgp v1.6.5 // indirect
-	github.com/zeebo/xxh3 v1.2.0 // indirect
+	github.com/zeebo/xxh3 v1.2.1 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/otel v1.48.0 // indirect
 	go.opentelemetry.io/otel/log v1.48.0 // indirect
 	go.opentelemetry.io/otel/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
-	go.step.sm/crypto v0.94.0 // indirect
+	go.step.sm/crypto v0.96.1 // indirect
 	go.ub.unibas.ch/cloud/certloader/v2 v2.0.30 // indirect
 	go.ub.unibas.ch/cloud/certloader/v3 v3.0.3 // indirect
 	go.ub.unibas.ch/cloud/genericproto/v2 v2.0.5 // indirect
@@ -95,13 +95,13 @@ require (
 	go.ub.unibas.ch/cloud/minivaultclient v1.0.16 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
-	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f // indirect
+	golang.org/x/crypto v0.62.0 // indirect
+	golang.org/x/exp v0.0.0-20261221221335-b60be12c2001 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	google.golang.org/appengine v1.6.8 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261221170044-6871568f69e5 // indirect
 	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/ini.v1 v1.68.0 // indirect

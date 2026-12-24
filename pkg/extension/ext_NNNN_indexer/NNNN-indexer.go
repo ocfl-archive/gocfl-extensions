@@ -49,7 +49,11 @@ func init() {
 func Init(conf *ironmaiden.Config, localCache bool, logger ocfllogger.OCFLLogger) {
 	extension.RegisterExtensionObject(IndexerName, func() (extensiontypes.Extension, error) {
 		indexer := NewIndexer(conf, localCache)
-		return indexer.WithLogger(logger), nil
+		indexer.WithLogger(logger)
+		if indexer.indexerInitError != nil {
+			return nil, indexer.indexerInitError
+		}
+		return indexer, nil
 	}, GetIndexerParams, &IndexerDoc)
 }
 
@@ -73,7 +77,7 @@ type indexerLine struct {
 	Indexer *ironmaiden.ResultV2 `json:"indexer"`
 }
 
-var actions = []string{"siegfried", "ffprobe", "identify", "tika", "fulltext", "xml", "json", "checksum"}
+var actions = []string{"siegfried", "ffprobe", "identify", "tika", "fulltext", "xml", "json", "checksum", "yarax"}
 var compress = []string{"brotli", "gzip", "none"}
 
 func GetIndexerParams() ([]*extension.ExternalParam, error) {
@@ -119,12 +123,14 @@ type Indexer struct {
 	availableActions    []string
 	indexerCloser       io.Closer
 	indexerActionConfig *ironmaiden.Config
+	indexerInitError    error
 }
 
 func (sl *Indexer) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Extension {
 	sl.logger = logger.With("extension", IndexerName)
 	if sl.indexerActions == nil {
 		indexerActions, availableActions, indexerCloser, err := indexerutil.InitIndexer(sl.indexerActionConfig, sl.logger.Logger())
+		sl.indexerInitError = err
 		if err == nil {
 			sl.indexerActions = indexerActions.ActionDispatcher()
 			sl.availableActions = availableActions
@@ -205,9 +211,16 @@ func (sl *Indexer) UpdateObjectBefore(object.VersionWriter) error {
 	return nil
 }
 
+func (sl *Indexer) indexerUnavailableError() error {
+	if sl.indexerInitError != nil {
+		return errors.Wrap(sl.indexerInitError, "cannot initialize indexer actions")
+	}
+	return errors.New("Please enable indexer in config file")
+}
+
 func (sl *Indexer) UpdateObjectAfter(object object.VersionWriter) error {
 	if sl.indexerActions == nil {
-		return errors.New("Please enable indexer in config file")
+		return sl.indexerUnavailableError()
 	}
 
 	if sl.writer == nil {
@@ -307,7 +320,7 @@ func (sl *Indexer) StreamObject(object object.VersionWriter, reader io.Reader, s
 		return nil
 	}
 	if sl.indexerActions == nil {
-		return errors.New("Please enable indexer in config file")
+		return sl.indexerUnavailableError()
 	}
 
 	inv := object.GetObject().GetInventory()

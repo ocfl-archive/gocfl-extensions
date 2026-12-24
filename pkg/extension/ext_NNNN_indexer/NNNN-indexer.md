@@ -56,7 +56,7 @@ helpful. It is an aid to reporting as well as to preservation management.
         * **identify:** [Image Magick](https://imagemagick.org/) for image metadata extraction
         * **tika:** [Tika](https://tika.apache.org/) for metadata extraction of office files, pdf etc.
         * **fulltext:** [Tika](https://tika.apache.org/) for fulltext extraction of pdf files
-        * **yarax:** [YARA-X](https://virustotal.github.io/yara-x/) rule matching and metadata extraction (optional module import, CGO, `yarax` build tag and native library required)
+        * **yarax:** [YARA-X](https://virustotal.github.io/yara-x/) rule matching and metadata extraction (optional module import, CGO, `yarax` build tag and native library required; see [YARA-X action documentation](https://github.com/ocfl-archive/indexer/blob/v3.0.52/docs/actions/yarax.md))
         * **...**
     * **Type:** array of strings
     * **Default:**
@@ -70,7 +70,23 @@ Make sure, that there's an indexer service available to use this extension for i
 
 ### Optional YARA-X Support
 
-YARA-X is not a dependency of the standard indexer build. To enable it, include and blank-import the optional module in the application:
+YARA-X is optional and is not required for the standard Windows or other non-YARA-X build. Keep `[Indexer.YaraX].enabled` false (the default) and do not import the optional module to run without YARA-X.
+
+To enable scanning, both configuration layers must opt in: enable YARA-X and configure its rules in the indexer service configuration, and include `yarax` in this extension's `actions` list. For example, the indexer configuration can contain:
+
+```toml
+[Indexer.YaraX]
+enabled = true
+rulesfiles = ["/path/to/rules/*.yar"]
+```
+
+The extension's object configuration must include:
+
+```json
+{"actions": ["yarax"]}
+```
+
+The application must also import the optional provider:
 
 ```go
 import _ "github.com/ocfl-archive/indexer/v3/yarax"
@@ -79,10 +95,12 @@ import _ "github.com/ocfl-archive/indexer/v3/yarax"
 Then compile with CGO enabled and the `yarax` build tag:
 
 ```bash
-CGO_ENABLED=1 go build -tags yarax ...
+CGO_ENABLED=1 go build -tags=yarax ...
 ```
 
-The optional module currently requires the matching indexer `v3.0.51` release and the native `yara_x_capi` library. Publish that release before using the module outside the local workspace. Without the module import, YARA-X is not compiled into the binary; if YARA-X is enabled in the configuration, initialization returns an error.
+The core Indexer `v3.0.52` release and the optional `yarax` module are separate Go modules. The `v3.0.52` core tag does not itself provide a version tag for the nested module; no `yarax/*` module release tag was found when this documentation was updated. Do not assume that `@v3.0.52` is a usable version for the optional module: use a published `yarax` module version when one is available, or use the module from a local workspace. The native `yara_x_capi` library and its `pkg-config` metadata must be installed and discoverable. Enabling YARA-X without a registered provider fails during extension initialization with the underlying error.
+
+For supported rule formats, configuration fields, result structure and further setup details, see the [Indexer YARA-X action documentation](https://github.com/ocfl-archive/indexer/blob/v3.0.52/docs/actions/yarax.md).
 
 ## Procedure (tbd.)
 
