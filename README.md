@@ -99,6 +99,8 @@ Each extension is documented. A list of all registered and unregistered extensio
 
 👉 [**Detailed Overview of Extensions**](pkg/extension/README.md)
 
+👉 [**Default Configurations, InitConfig, and Autoconfig**](pkg/extension/DEFAULTS_AND_AUTOCONFIG.md)
+
 ## License
 
 This project is licensed under the [Apache License, Version 2.0](LICENSE).

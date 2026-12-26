@@ -4,7 +4,7 @@
 package ext_NNNN_content_subpath
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -28,6 +28,9 @@ const ContentSubPathName = "NNNN-content-subpath"
 
 //go:embed NNNN-content-subpath.md
 var ContentSubPathDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(ContentSubPathName, NewContentSubPath, GetContentSubPathParams, &ContentSubPathDoc)
@@ -236,14 +239,19 @@ func (sl *ContentSubPath) GetAreaPath(area string) (string, error) {
 	return subpath.Path, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *ContentSubPath) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
-	_ extensiontypes.Extension          = &ContentSubPath{}
-	_ object.ExtensionObjectContentPath = &ContentSubPath{}
-	_ object.ExtensionObjectChange      = &ContentSubPath{}
-	_ object.ExtensionObjectStatePath   = &ContentSubPath{}
-	_ object.ExtensionObjectExtractPath = &ContentSubPath{}
-	_ object.ExtensionArea              = &ContentSubPath{}
-	_ object.ExtensionMetadata          = &ContentSubPath{}
-	_ object.ExtensionMetadata          = &ContentSubPath{}
+	_ extensiontypes.Extension             = &ContentSubPath{}
+	_ extensiontypes.DefaultConfigProvider = &ContentSubPath{}
+	_ object.ExtensionObjectContentPath    = &ContentSubPath{}
+	_ object.ExtensionObjectChange         = &ContentSubPath{}
+	_ object.ExtensionObjectStatePath      = &ContentSubPath{}
+	_ object.ExtensionObjectExtractPath    = &ContentSubPath{}
+	_ object.ExtensionArea                 = &ContentSubPath{}
+	_ object.ExtensionMetadata             = &ContentSubPath{}
 )

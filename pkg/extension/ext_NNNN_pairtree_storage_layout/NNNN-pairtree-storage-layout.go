@@ -4,7 +4,7 @@
 package ext_NNNN_pairtree_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -29,6 +29,9 @@ import (
 const StorageLayoutPairTreeName = "NNNN-pairtree-storage-layout"
 
 var StorageLayoutPairTreeDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(StorageLayoutPairTreeName, NewStorageLayoutPairTree, nil, &StorageLayoutPairTreeDoc)
@@ -200,8 +203,14 @@ func (sl *StorageLayoutPairTree) idEncode(str string) string {
 	return string(result)
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *StorageLayoutPairTree) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extensiontypes.Extension             = &StorageLayoutPairTree{}
+	_ extensiontypes.DefaultConfigProvider = &StorageLayoutPairTree{}
 	_ storageroot.ExtensionStorageRootPath = &StorageLayoutPairTree{}
 )

@@ -4,7 +4,7 @@
 package ext_0007_n_tuple_omit_prefix_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 
@@ -27,6 +27,9 @@ const NTupleOmitPrefixStorageLayoutDescription = "pairtree-like root directory s
 
 //go:embed 0007-n-tuple-omit-prefix-storage-layout.md
 var NTupleOmitPrefixStorageLayoutDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(NTupleOmitPrefixStorageLayoutName, NewNTupleOmitPrefixStorageLayout, nil, &NTupleOmitPrefixStorageLayoutDoc)
@@ -217,8 +220,14 @@ func (sl *NTupleOmitPrefixStorageLayout) BuildStorageRootPath(_ storageroot.Stor
 	return result, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *NTupleOmitPrefixStorageLayout) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extensiontypes.Extension             = &NTupleOmitPrefixStorageLayout{}
+	_ extensiontypes.DefaultConfigProvider = &NTupleOmitPrefixStorageLayout{}
 	_ storageroot.ExtensionStorageRootPath = &NTupleOmitPrefixStorageLayout{}
 )

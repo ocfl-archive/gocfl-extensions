@@ -6,7 +6,7 @@ package ext_NNNN_timestamp
 import (
 	"bytes"
 	"crypto"
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
@@ -31,6 +31,9 @@ const TimestampName = "NNNN-timestamp"
 
 //go:embed NNNN-timestamp.md
 var TimestampDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(TimestampName, NewTimestamp, GetTimestampParams, &TimestampDoc)
@@ -219,8 +222,14 @@ func (sl *Timestamp) WriteConfig(fsys appendfs.FS) error {
 	return nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *Timestamp) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
-	_ extensiontypes.Extension    = &Timestamp{}
-	_ object.ExtensionVersionDone = &Timestamp{}
+	_ extensiontypes.Extension             = &Timestamp{}
+	_ extensiontypes.DefaultConfigProvider = &Timestamp{}
+	_ object.ExtensionVersionDone          = &Timestamp{}
 )

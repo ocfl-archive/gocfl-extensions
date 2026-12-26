@@ -4,7 +4,8 @@
 package ext_0009_digest_algorithms
 
 import (
-	_ "embed"
+	"embed"
+	"io/fs"
 
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_0001_digest_algorithms"
@@ -17,6 +18,9 @@ const DigestAlgorithmsName = "0009-digest-algorithms"
 
 //go:embed 0009-digest-algorithms.md
 var DigestAlgorithmsDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(DigestAlgorithmsName, NewDigestAlgorithms, nil, &DigestAlgorithmsDoc)
@@ -66,8 +70,14 @@ func (sl *DigestAlgorithms) GetFixityDigests() []checksum.DigestAlgorithm {
 
 func (sl *DigestAlgorithms) GetName() string { return DigestAlgorithmsName }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *DigestAlgorithms) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
-	_ extension.Extension          = &DigestAlgorithms{}
-	_ object.ExtensionFixityDigest = &DigestAlgorithms{}
+	_ extension.Extension             = &DigestAlgorithms{}
+	_ object.ExtensionFixityDigest    = &DigestAlgorithms{}
+	_ extension.DefaultConfigProvider = &DigestAlgorithms{}
 )

@@ -4,7 +4,7 @@
 package ext_0003_hash_and_id_n_tuple_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -27,6 +27,9 @@ const StorageLayoutHashAndIdNTupleDescription = "Hashed Truncated N-tuple Trees 
 
 //go:embed 0003-hash-and-id-n-tuple-storage-layout.md
 var StorageLayoutHashAndIdNTupleDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(StorageLayoutHashAndIdNTupleName, NewStorageLayoutHashAndIdNTuple, nil, &StorageLayoutHashAndIdNTupleDoc)
@@ -173,8 +176,14 @@ func (sl *StorageLayoutHashAndIdNTuple) WriteLayout(fsys appendfs.FS) error {
 	return nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *StorageLayoutHashAndIdNTuple) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extension.Extension                  = &StorageLayoutHashAndIdNTuple{}
+	_ extension.DefaultConfigProvider      = &StorageLayoutHashAndIdNTuple{}
 	_ storageroot.ExtensionStorageRootPath = &StorageLayoutHashAndIdNTuple{}
 )

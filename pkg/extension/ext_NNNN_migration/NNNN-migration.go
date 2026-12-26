@@ -6,7 +6,7 @@ package ext_NNNN_migration
 import (
 	"bufio"
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io"
@@ -35,6 +35,9 @@ const MigrationName = "NNNN-migration"
 
 //go:embed NNNN-migration.md
 var MigrationDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(MigrationName, func() (extensiontypes.Extension, error) {
@@ -502,9 +505,15 @@ func (mi *Migration) GetMetadata(sourceFS fs.FS, obj object.Object) (map[string]
 	return result, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (mi *Migration) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 var (
-	_ extensiontypes.Extension     = &Migration{}
-	_ object.ExtensionObjectChange = &Migration{}
-	_ object.ExtensionMetadata     = &Migration{}
-	_ object.ExtensionNewVersion   = &Migration{}
+	_ extensiontypes.Extension             = &Migration{}
+	_ extensiontypes.DefaultConfigProvider = &Migration{}
+	_ object.ExtensionObjectChange         = &Migration{}
+	_ object.ExtensionMetadata             = &Migration{}
+	_ object.ExtensionNewVersion           = &Migration{}
 )

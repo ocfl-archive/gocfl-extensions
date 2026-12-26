@@ -21,6 +21,9 @@ func quoteShellArg(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'"'"'`) + "'"
 }
 
+// formatScriptCommand builds the shell command used to invoke an extracted helper script.
+// On Windows it invokes PowerShell with the normalized script path; on Unix-like systems
+// it quotes the extracted scriptPath inside scriptFolder for "bash -c".
 func formatScriptCommand(goos, script, scriptPath, fnCommand string) string {
 	if goos == "windows" {
 		args := ""
@@ -36,11 +39,15 @@ func formatScriptCommand(goos, script, scriptPath, fnCommand string) string {
 	return "bash -c " + quoteShellArg(quoteShellArg(scriptPath)+args)
 }
 
+// Autoconfig decodes the embedded thumbnail.toml definition and filters configured functions
+// against the software detected on the host. It does not extract scripts to disk.
 func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, error) {
 	mini, _, err := autoconfigWithNotices(conf, scripts, logger)
 	return mini, err
 }
 
+// autoconfigWithNotices performs the same checks as Autoconfig and also returns structured
+// ConfigNotice entries for any removed functions.
 func autoconfigWithNotices(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, []extensiontypes.ConfigNotice, error) {
 	if logger == nil {
 		l := zerolog.Nop()
@@ -92,11 +99,16 @@ func autoconfigWithNotices(conf *ConfigThumbnail, scripts map[string]string, log
 	return miniConfig, notices, nil
 }
 
+// InitConfig initializes thumbnail configuration by extracting available embedded helper
+// scripts into scriptFolder (replacing tool placeholders and rewriting commands), removing
+// functions whose required software is missing, and returning the updated config and MiniConfig.
 func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, types.MiniConfig, error) {
 	newConf, mini, _, err := initConfigWithNotices(conf, scriptFolder, logger)
 	return newConf, mini, err
 }
 
+// initConfigWithNotices performs the same initialization as InitConfig and also returns
+// structured ConfigNotice entries for skipped scripts and removed functions.
 func initConfigWithNotices(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, types.MiniConfig, []extensiontypes.ConfigNotice, error) {
 	if logger == nil {
 		l := zerolog.Nop()

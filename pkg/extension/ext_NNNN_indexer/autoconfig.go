@@ -25,11 +25,24 @@ import (
 
 // Autoconfig optimizes the IndexerConfig based on available system tools and running services,
 // using the centralized deduplicated detectprg detector.
+//
+// It checks the following components when enabled on conf:
+//   - Siegfried: looks for ~/siegfried/default.sig when SignatureFile is empty, falling back to "internal".
+//   - FFMPEG: verifies that ffprobe is executable via detectprg; disables FFMPEG if missing.
+//   - ImageMagick: verifies both convert and identify; disables ImageMagick if either is missing.
+//   - Tika: sends a 10x10 PNG via HTTP PUT (3s timeout) to AddressMeta (defaulting to
+//     http://localhost:9998/meta) and expects HTTP 200 with JSON Width=="10" and Height=="10";
+//     disables Tika on any connection, status, or payload failure.
+//
+// The returned MiniConfig always sets "optimize" to false.
 func Autoconfig(conf *ironmaiden.Config, logger ocfllogger.OCFLLogger) (types.MiniConfig, error) {
 	mini, _, err := autoconfigWithNotices(conf, logger)
 	return mini, err
 }
 
+// autoconfigWithNotices runs the same probing logic as Autoconfig and additionally returns
+// structured ConfigNotice entries describing fallbacks (NoticeInfo) and disabled tools or
+// unreachable services (NoticeWarning).
 func autoconfigWithNotices(conf *ironmaiden.Config, logger ocfllogger.OCFLLogger) (types.MiniConfig, []extensiontypes.ConfigNotice, error) {
 	if conf == nil {
 		return types.MiniConfig{}, nil, nil

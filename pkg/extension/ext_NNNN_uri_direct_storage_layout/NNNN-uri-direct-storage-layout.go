@@ -6,7 +6,7 @@
 package ext_NNNN_uri_direct_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -39,6 +39,9 @@ const DefaultSuffix = "/__object__"
 //
 //go:embed NNNN-uri-direct-storage-layout.md
 var StorageLayoutURIDirectDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extensiontypes.RegisterExtensionStorageRoot(StorageLayoutURIDirectName, NewStorageLayoutURIDirect, nil, &StorageLayoutURIDirectDoc)
@@ -438,8 +441,14 @@ func (sl *StorageLayoutURIDirect) BuildStorageRootPath(_ storageroot.StorageRoot
 	return objectRootPath, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *StorageLayoutURIDirect) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extensiontypes.Extension             = &StorageLayoutURIDirect{}
+	_ extensiontypes.DefaultConfigProvider = &StorageLayoutURIDirect{}
 	_ storageroot.ExtensionStorageRootPath = &StorageLayoutURIDirect{}
 )

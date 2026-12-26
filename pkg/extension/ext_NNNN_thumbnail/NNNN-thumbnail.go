@@ -6,7 +6,7 @@ package ext_NNNN_thumbnail
 import (
 	"bufio"
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -48,6 +48,9 @@ const ThumbnailName = "NNNN-thumbnail"
 
 //go:embed NNNN-thumbnail.md
 var ThumbnailDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(ThumbnailName, func() (extensiontypes.Extension, error) {
@@ -588,10 +591,16 @@ func (thumb *Thumbnail) InitConfig(scriptFolder string, logger ocfllogger.OCFLLo
 	}, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (thumb *Thumbnail) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 var (
-	_ extensiontypes.Extension           = &Thumbnail{}
-	_ extensiontypes.Autoconfigurable    = &Thumbnail{}
-	_ extensiontypes.InitializableConfig = &Thumbnail{}
-	_ object.ExtensionObjectChange       = &Thumbnail{}
-	_ object.ExtensionMetadata           = &Thumbnail{}
+	_ extensiontypes.Extension             = &Thumbnail{}
+	_ extensiontypes.Autoconfigurable      = &Thumbnail{}
+	_ extensiontypes.InitializableConfig   = &Thumbnail{}
+	_ extensiontypes.DefaultConfigProvider = &Thumbnail{}
+	_ object.ExtensionObjectChange         = &Thumbnail{}
+	_ object.ExtensionMetadata             = &Thumbnail{}
 )

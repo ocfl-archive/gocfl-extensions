@@ -8,6 +8,8 @@ A distinction is made between registered extensions, which are listed in the [OC
 
 Each extension is located in its own subdirectory and implements specific functionalities such as storage layouts, digest algorithms, or metadata generation.
 
+All 22 extension packages embed default OCFL extension templates under `data/defaults/` and implement `extension.DefaultConfigProvider`. See [Default Configurations, InitConfig, and Autoconfig](DEFAULTS_AND_AUTOCONFIG.md) for Mermaid diagrams and a complete reference table of all default values.
+
 ### Registered Extensions
 
 These extensions follow the official OCFL numbering and are documented at [https://ocfl.github.io/extensions/](https://ocfl.github.io/extensions/).

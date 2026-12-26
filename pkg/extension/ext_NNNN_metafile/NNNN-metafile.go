@@ -5,7 +5,7 @@ package ext_NNNN_metafile
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -37,6 +37,9 @@ const MetaFileName = "NNNN-metafile"
 
 //go:embed NNNN-metafile.md
 var MetaFileDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(MetaFileName, func() (extensiontypes.Extension, error) {
@@ -473,9 +476,15 @@ func (sl *MetaFile) GetMetadata(sourceFS fs.FS, obj object.Object) (map[string]a
 	return result, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *MetaFile) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
-	_ extensiontypes.Extension     = &MetaFile{}
-	_ object.ExtensionObjectChange = &MetaFile{}
-	_ object.ExtensionMetadata     = &MetaFile{}
+	_ extensiontypes.Extension             = &MetaFile{}
+	_ extensiontypes.DefaultConfigProvider = &MetaFile{}
+	_ object.ExtensionObjectChange         = &MetaFile{}
+	_ object.ExtensionMetadata             = &MetaFile{}
 )

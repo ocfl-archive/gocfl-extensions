@@ -1,7 +1,7 @@
 package ext_NNNN_direct_path_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io/fs"
@@ -19,6 +19,9 @@ const DirectPathLayoutDescription = "direct path storage layout"
 
 //go:embed NNNN-direct-path-layout.md
 var DirectPathLayoutDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(DirectPathLayoutName, NewDirectPathLayout, nil, &DirectPathLayoutDoc)
@@ -114,8 +117,14 @@ func (sl *DirectPathLayout) BuildStorageRootPath(_ storageroot.StorageRoot, id s
 	return id, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *DirectPathLayout) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extension.Extension                  = &DirectPathLayout{}
+	_ extension.DefaultConfigProvider      = &DirectPathLayout{}
 	_ storageroot.ExtensionStorageRootPath = &DirectPathLayout{}
 )

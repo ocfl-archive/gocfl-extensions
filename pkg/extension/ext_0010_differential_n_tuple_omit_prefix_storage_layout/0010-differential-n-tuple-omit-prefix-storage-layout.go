@@ -4,7 +4,7 @@
 package ext_0010_differential_n_tuple_omit_prefix_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io"
@@ -26,6 +26,9 @@ const DifferentialNTupleOmitPrefixStorageLayoutDescription = "pairtree-inspired 
 
 //go:embed 0010-differential-n-tuple-omit-prefix-storage-layout.md
 var DifferentialNTupleOmitPrefixStorageLayoutDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(DifferentialNTupleOmitPrefixStorageLayoutName, NewDifferentialNTupleOmitPrefixStorageLayout, nil, &DifferentialNTupleOmitPrefixStorageLayoutDoc)
@@ -179,8 +182,14 @@ func (sl *DifferentialNTupleOmitPrefixStorageLayout) BuildStorageRootPath(_ stor
 	return result, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *DifferentialNTupleOmitPrefixStorageLayout) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extensiontypes.Extension             = &DifferentialNTupleOmitPrefixStorageLayout{}
+	_ extensiontypes.DefaultConfigProvider = &DifferentialNTupleOmitPrefixStorageLayout{}
 	_ storageroot.ExtensionStorageRootPath = &DifferentialNTupleOmitPrefixStorageLayout{}
 )

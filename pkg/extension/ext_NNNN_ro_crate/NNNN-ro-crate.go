@@ -6,7 +6,7 @@ package ext_NNNN_ro_crate
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -44,6 +44,9 @@ const rOCrateParamAddress = "address"
 
 //go:embed NNNN-ro-crate.md
 var ROCrateDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(ROCrateFileName, func() (extensiontypes.Extension, error) {
@@ -436,10 +439,16 @@ func (rc *ROCrateFile) GetMetadata(sourceFS fs.FS, obj object.Object) (map[strin
 	return result, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (rc *ROCrateFile) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // Interface assertions
 var (
-	_ extensiontypes.Extension     = &ROCrateFile{}
-	_ object.ExtensionObjectChange = &ROCrateFile{}
-	_ object.ExtensionStream       = &ROCrateFile{}
-	_ object.ExtensionMetadata     = &ROCrateFile{}
+	_ extensiontypes.Extension             = &ROCrateFile{}
+	_ extensiontypes.DefaultConfigProvider = &ROCrateFile{}
+	_ object.ExtensionObjectChange         = &ROCrateFile{}
+	_ object.ExtensionStream               = &ROCrateFile{}
+	_ object.ExtensionMetadata             = &ROCrateFile{}
 )

@@ -6,7 +6,7 @@ package ext_NNNN_filesystem
 import (
 	"bufio"
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io"
@@ -34,6 +34,9 @@ const FilesystemName = "NNNN-filesystem"
 
 //go:embed NNNN-filesystem.md
 var FilesystemDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(FilesystemName, NewFilesystem, nil, &FilesystemDoc)
@@ -366,10 +369,16 @@ func (fi *Filesystem) GetName() string {
 	return FilesystemName
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (fi *Filesystem) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 var (
-	_ extensiontypes.Extension      = &Filesystem{}
-	_ object.ExtensionObjectChange  = &Filesystem{}
-	_ object.ExtensionContentChange = &Filesystem{}
-	_ object.ExtensionMetadata      = &Filesystem{}
-	_ object.ExtensionNewVersion    = &Filesystem{}
+	_ extensiontypes.Extension             = &Filesystem{}
+	_ extensiontypes.DefaultConfigProvider = &Filesystem{}
+	_ object.ExtensionObjectChange         = &Filesystem{}
+	_ object.ExtensionContentChange        = &Filesystem{}
+	_ object.ExtensionMetadata             = &Filesystem{}
+	_ object.ExtensionNewVersion           = &Filesystem{}
 )

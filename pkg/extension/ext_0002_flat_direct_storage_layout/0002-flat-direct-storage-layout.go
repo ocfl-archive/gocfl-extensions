@@ -4,7 +4,7 @@
 package ext_0002_flat_direct_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io"
@@ -24,6 +24,9 @@ const StorageLayoutFlatDirectDescription = "one to one mapping without changes"
 
 //go:embed 0002-flat-direct-storage-layout.md
 var StorageLayoutFlatDirectDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(StorageLayoutFlatDirectName, NewStorageLayoutFlatDirect, nil, &StorageLayoutFlatDirectDoc)
@@ -117,8 +120,14 @@ func (sl *StorageLayoutFlatDirect) BuildStorageRootPath(_ storageroot.StorageRoo
 	return id, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *StorageLayoutFlatDirect) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extension.Extension                  = &StorageLayoutFlatDirect{}
+	_ extension.DefaultConfigProvider      = &StorageLayoutFlatDirect{}
 	_ storageroot.ExtensionStorageRootPath = &StorageLayoutFlatDirect{}
 )

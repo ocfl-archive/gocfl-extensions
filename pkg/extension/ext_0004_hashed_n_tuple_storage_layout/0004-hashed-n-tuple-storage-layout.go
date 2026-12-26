@@ -4,7 +4,7 @@
 package ext_0004_hashed_n_tuple_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -27,6 +27,9 @@ const StorageLayoutHashedNTupleDescription = "Hashed N-tuple Storage Layout"
 
 //go:embed 0004-hashed-n-tuple-storage-layout.md
 var StorageLayoutHashedNTupleDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(StorageLayoutHashedNTupleName, NewStorageLayoutHashedNTuple, nil, &StorageLayoutHashedNTupleDoc)
@@ -159,8 +162,14 @@ func (sl *StorageLayoutHashedNTuple) WriteLayout(fsys appendfs.FS) error {
 	return nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *StorageLayoutHashedNTuple) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extensiontypes.Extension             = &StorageLayoutHashedNTuple{}
+	_ extensiontypes.DefaultConfigProvider = &StorageLayoutHashedNTuple{}
 	_ storageroot.ExtensionStorageRootPath = &StorageLayoutHashedNTuple{}
 )

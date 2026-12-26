@@ -4,7 +4,7 @@
 package ext_0006_flat_omit_prefix_storage_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io"
@@ -26,6 +26,9 @@ const FlatOmitPrefixStorageLayoutDescription = "removes prefix after last occurr
 
 //go:embed 0006-flat-omit-prefix-storage-layout.md
 var FlatOmitPrefixStorageLayoutDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(FlatOmitPrefixStorageLayoutName, NewFlatOmitPrefixStorageLayout, nil, &FlatOmitPrefixStorageLayoutDoc)
@@ -124,8 +127,14 @@ func (sl *FlatOmitPrefixStorageLayout) BuildStorageRootPath(_ storageroot.Storag
 	return id[last+len(sl.Delimiter):], nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *FlatOmitPrefixStorageLayout) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extensiontypes.Extension             = &FlatOmitPrefixStorageLayout{}
 	_ storageroot.ExtensionStorageRootPath = &FlatOmitPrefixStorageLayout{}
+	_ extensiontypes.DefaultConfigProvider = &FlatOmitPrefixStorageLayout{}
 )

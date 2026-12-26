@@ -5,7 +5,7 @@
 package ext_0001_digest_algorithms
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io/fs"
@@ -23,6 +23,9 @@ const DigestAlgorithmsName = "0001-digest-algorithms"
 
 //go:embed 0001-digest-algorithms.md
 var DigestAlgorithmsDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionStorageRoot(DigestAlgorithmsName, NewDigestAlgorithms, nil, &DigestAlgorithmsDoc)
@@ -106,8 +109,14 @@ func (sl *DigestAlgorithms) WriteConfig(fsys appendfs.FS) error {
 	return nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *DigestAlgorithms) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
-	_ extension.Extension          = &DigestAlgorithms{}
-	_ object.ExtensionFixityDigest = &DigestAlgorithms{}
+	_ extension.Extension             = &DigestAlgorithms{}
+	_ extension.DefaultConfigProvider = &DigestAlgorithms{}
+	_ object.ExtensionFixityDigest    = &DigestAlgorithms{}
 )

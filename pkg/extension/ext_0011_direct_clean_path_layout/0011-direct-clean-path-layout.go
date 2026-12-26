@@ -4,7 +4,7 @@
 package ext_0011_direct_clean_path_layout
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
@@ -38,6 +38,9 @@ const DirectCleanDescription = "Maps OCFL object identifiers to storage paths or
 
 //go:embed 0011-direct-clean-path-layout.md
 var DirectCleanDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 var directCleanRuleAll = regexp.MustCompile("[\u0000-\u001f\u007f\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\n\t*?:\\[\\]\"<>|(){}&'!\\;#@]")
 var directCleanRuleWhitespace = regexp.MustCompile("[\u0009\u000a-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000]")
@@ -279,9 +282,15 @@ func (sl *DirectClean) build(fname string) (string, error) {
 	return fname, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *DirectClean) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extensiontypes.Extension             = &DirectClean{}
 	_ storageroot.ExtensionStorageRootPath = &DirectClean{}
 	_ object.ExtensionObjectContentPath    = &DirectClean{}
+	_ extensiontypes.DefaultConfigProvider = &DirectClean{}
 )

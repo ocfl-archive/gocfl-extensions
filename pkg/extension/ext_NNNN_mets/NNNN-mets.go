@@ -6,7 +6,7 @@ package ext_NNNN_mets
 import (
 	"bytes"
 	"crypto/sha512"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"encoding/xml"
@@ -44,6 +44,9 @@ const METSName = "NNNN-mets"
 
 //go:embed NNNN-mets.md
 var METSDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(METSName, NewMets, GetMetsParams, &METSDoc)
@@ -1407,7 +1410,13 @@ func newMDSec(id, groupid, href, loctype, otherloctype, mimetype, created string
 	}
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (mets *Mets) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
-	_ object.ExtensionObjectChange = &Mets{}
+	_ extensiontypes.DefaultConfigProvider = &Mets{}
+	_ object.ExtensionObjectChange         = &Mets{}
 )

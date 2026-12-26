@@ -7,7 +7,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -39,6 +39,9 @@ const IndexerName = "NNNN-indexer"
 
 //go:embed NNNN-indexer.md
 var IndexerDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 func init() {
 	extension.RegisterExtensionObject(IndexerName, func() (extensiontypes.Extension, error) {
@@ -397,9 +400,15 @@ func (sl *Indexer) Autoconfig(logger ocfllogger.OCFLLogger) (*extensiontypes.Aut
 	}, nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *Indexer) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 var (
-	_ extensiontypes.Extension        = &Indexer{}
-	_ extensiontypes.Autoconfigurable = &Indexer{}
+	_ extensiontypes.Extension             = &Indexer{}
+	_ extensiontypes.Autoconfigurable      = &Indexer{}
+	_ extensiontypes.DefaultConfigProvider = &Indexer{}
 	//	_ ocfl.ExtensionContentChange = &Indexer{}
 	_ object.ExtensionObjectChange = &Indexer{}
 	_ object.ExtensionMetadata     = &Indexer{}
