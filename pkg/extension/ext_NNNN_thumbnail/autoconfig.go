@@ -20,6 +20,21 @@ func quoteShellArg(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'"'"'`) + "'"
 }
 
+func formatScriptCommand(goos, script, scriptPath, fnCommand string) string {
+	if goos == "windows" {
+		args := ""
+		if len(fnCommand) > len(script)+1 {
+			args = fnCommand[len(script)+1:]
+		}
+		return fmt.Sprintf("powershell -File \"%s\" %s", filepath.ToSlash(scriptPath), args)
+	}
+	args := ""
+	if len(fnCommand) > len(script) {
+		args = fnCommand[len(script):]
+	}
+	return "bash -c " + quoteShellArg(quoteShellArg(scriptPath)+args)
+}
+
 func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, error) {
 	if logger == nil {
 		l := zerolog.Nop()
@@ -120,11 +135,7 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 		for script, p := range scripts {
 			if strings.HasPrefix(fn.Command, script) {
 				//				isScript = true
-				if runtime.GOOS == "windows" {
-					conf.Function[key].Command = fmt.Sprintf("powershell -File \"%s\" %s", filepath.ToSlash(p), fn.Command[len(script)+1:])
-				} else {
-					conf.Function[key].Command = "bash -c " + quoteShellArg(fn.Command)
-				}
+				conf.Function[key].Command = formatScriptCommand(runtime.GOOS, script, p, fn.Command)
 				miniConfig[fmt.Sprintf("function.%s.command", strings.ToLower(key))] = conf.Function[key].Command
 				break
 			}
