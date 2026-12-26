@@ -1,6 +1,24 @@
-# gocfl-extensions
+# gocfl-extensions (DEPRECATED)
 
-This repository contains various implementations of OCFL (Oxford Common File Layout) extensions for the [gocfl](https://github.com/ocfl-archive/gocfl) Go library.
+> **⚠️ DEPRECATED — This repository is obsolete and no longer maintained.**
+>
+> Development has moved into the [`ocfl-archive/gocfl`](https://github.com/ocfl-archive/gocfl) multi-module repository under [`gocfl-extensions/`](https://github.com/ocfl-archive/gocfl/tree/main/gocfl-extensions).
+>
+> ### New Module Path
+>
+> ```bash
+> go get github.com/ocfl-archive/gocfl/gocfl-extensions
+> ```
+>
+> Replace all imports of `github.com/ocfl-archive/gocfl-extensions/...` with:
+>
+> ```text
+> github.com/ocfl-archive/gocfl/gocfl-extensions/...
+> ```
+>
+> Please open all new issues and pull requests in [`ocfl-archive/gocfl`](https://github.com/ocfl-archive/gocfl).
+
+This repository previously contained the OCFL (Oxford Common File Layout) extension implementations for the [gocfl](https://github.com/ocfl-archive/gocfl) Go library.
 
 ## Overview
 
