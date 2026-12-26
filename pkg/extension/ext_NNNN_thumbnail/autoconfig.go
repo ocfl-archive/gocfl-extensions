@@ -12,6 +12,7 @@ import (
 	"github.com/BurntSushi/toml"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	thumbnaildata "github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail/data"
+	extensiontypes "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/rs/zerolog"
 	"go.ub.unibas.ch/config/pkg/types"
 )
@@ -36,6 +37,11 @@ func formatScriptCommand(goos, script, scriptPath, fnCommand string) string {
 }
 
 func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, error) {
+	mini, _, err := autoconfigWithNotices(conf, scripts, logger)
+	return mini, err
+}
+
+func autoconfigWithNotices(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, []extensiontypes.ConfigNotice, error) {
 	if logger == nil {
 		l := zerolog.Nop()
 		logger = &l
@@ -45,6 +51,7 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 		conf = &ConfigThumbnail{}
 	}
 	miniConfig := types.MiniConfig{}
+	var notices []extensiontypes.ConfigNotice
 
 	if _, err := toml.Decode(thumbnaildata.ThumbnailConfigString, conf); err != nil {
 		logger.Fatal().Err(err).Msg("cannot decode internal:thumbnail/thumbnail.toml")
@@ -52,6 +59,11 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 	for key, fn := range conf.Function {
 		if !SWAvailable(fn.Command, prgs, logger) {
 			logger.Info().Msgf("removing function %s", key)
+			notices = append(notices, extensiontypes.ConfigNotice{
+				Level:     extensiontypes.NoticeWarning,
+				Component: "function." + strings.ToLower(key),
+				Message:   fmt.Sprintf("function %s removed - required software not available", key),
+			})
 			delete(conf.Function, key)
 			continue
 		}
@@ -64,6 +76,11 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 		if !isScript {
 			if !strings.HasPrefix(fn.Command, "%%") {
 				logger.Info().Msgf("removing function %s - no script and no prefix %%", key)
+				notices = append(notices, extensiontypes.ConfigNotice{
+					Level:     extensiontypes.NoticeWarning,
+					Component: "function." + strings.ToLower(key),
+					Message:   fmt.Sprintf("function %s removed - no script and no software prefix", key),
+				})
 				delete(conf.Function, key)
 				continue
 			} else {
@@ -72,10 +89,15 @@ func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger
 			miniConfig[fmt.Sprintf("function.%s.command", strings.ToLower(key))] = fn.Command
 		}
 	}
-	return miniConfig, nil
+	return miniConfig, notices, nil
 }
 
 func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, types.MiniConfig, error) {
+	newConf, mini, _, err := initConfigWithNotices(conf, scriptFolder, logger)
+	return newConf, mini, err
+}
+
+func initConfigWithNotices(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogger) (*ConfigThumbnail, types.MiniConfig, []extensiontypes.ConfigNotice, error) {
 	if logger == nil {
 		l := zerolog.Nop()
 		logger = &l
@@ -83,10 +105,17 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 	prgs := DetectPrg(logger)
 	var scripts = map[string]string{}
 	miniConfig := types.MiniConfig{}
+	var notices []extensiontypes.ConfigNotice
 
 	//newConf := &config.Thumbnail{Function: map[string]*config.ThumbnailFunction{}}
 	if _, err := toml.Decode(thumbnaildata.ThumbnailConfigString, conf); err != nil {
 		logger.Error().Err(err).Msg("cannot decode thumbnail config")
+		notices = append(notices, extensiontypes.ConfigNotice{
+			Level:     extensiontypes.NoticeError,
+			Component: "config",
+			Message:   "cannot decode embedded thumbnail config",
+			Hint:      err.Error(),
+		})
 	}
 	/*
 		for key, fn := range newConf.Function {
@@ -115,12 +144,23 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 		// ignore script, if we do not have the software for it
 		if !SWAvailable(contentStr, prgs, logger) {
 			logger.Info().Msgf("ignoring script %s", script)
+			notices = append(notices, extensiontypes.ConfigNotice{
+				Level:     extensiontypes.NoticeWarning,
+				Component: "script." + script,
+				Message:   fmt.Sprintf("script %s ignored - required software not available", script),
+			})
 			continue
 		}
 		contentStr = SWDoReplace(contentStr, prgs)
 		logger.Info().Msgf("storing script %s", path.Join(scriptFolder, script))
 		if err := os.WriteFile(path.Join(scriptFolder, script), []byte(contentStr), 0755); err != nil {
 			logger.Error().Msgf("cannot write script file: %v", err)
+			notices = append(notices, extensiontypes.ConfigNotice{
+				Level:     extensiontypes.NoticeError,
+				Component: "script." + script,
+				Message:   fmt.Sprintf("cannot write script %s", script),
+				Hint:      err.Error(),
+			})
 			continue
 		}
 		scripts[script] = path.Join(scriptFolder, script)
@@ -128,6 +168,11 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 	for key, fn := range conf.Function {
 		if !SWAvailable(fn.Command, prgs, logger) {
 			logger.Info().Msgf("removing function %s", key)
+			notices = append(notices, extensiontypes.ConfigNotice{
+				Level:     extensiontypes.NoticeWarning,
+				Component: "function." + strings.ToLower(key),
+				Message:   fmt.Sprintf("function %s removed - required software not available", key),
+			})
 			delete(conf.Function, key)
 			continue
 		}
@@ -156,7 +201,7 @@ func InitConfig(conf *ConfigThumbnail, scriptFolder string, logger zLogger.ZLogg
 		miniConfig[fmt.Sprintf("function.%s.timeout", strings.ToLower(key))] = conf.Function[key].Timeout.String()
 
 	}
-	return conf, miniConfig, nil
+	return conf, miniConfig, notices, nil
 }
 
 var (

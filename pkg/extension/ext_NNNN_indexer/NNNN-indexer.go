@@ -379,11 +379,11 @@ func (sl *Indexer) StreamObject(object object.VersionWriter, reader io.Reader, s
 }
 
 // Autoconfig optimizes the indexer extension configuration based on host software and service capabilities.
-func (sl *Indexer) Autoconfig(logger ocfllogger.OCFLLogger) (map[string]string, error) {
+func (sl *Indexer) Autoconfig(logger ocfllogger.OCFLLogger) (*extensiontypes.AutoconfigResult, error) {
 	if sl.indexerActionConfig == nil {
 		return nil, nil
 	}
-	mini, err := Autoconfig(sl.indexerActionConfig, logger)
+	mini, notices, err := autoconfigWithNotices(sl.indexerActionConfig, logger)
 	if err != nil {
 		return nil, err
 	}
@@ -391,7 +391,10 @@ func (sl *Indexer) Autoconfig(logger ocfllogger.OCFLLogger) (map[string]string, 
 	for k, v := range mini {
 		res[k] = fmt.Sprint(v)
 	}
-	return res, nil
+	return &extensiontypes.AutoconfigResult{
+		Values:  res,
+		Notices: notices,
+	}, nil
 }
 
 var (

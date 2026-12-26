@@ -549,12 +549,12 @@ func (thumb *Thumbnail) GetMetadata(sourceFS fs.FS, obj object.Object) (map[stri
 }
 
 // Autoconfig optimizes the thumbnail extension configuration based on available tools.
-func (thumb *Thumbnail) Autoconfig(logger ocfllogger.OCFLLogger) (map[string]string, error) {
+func (thumb *Thumbnail) Autoconfig(logger ocfllogger.OCFLLogger) (*extensiontypes.AutoconfigResult, error) {
 	var zLog zLogger.ZLogger
 	if logger != nil {
 		zLog = logger.Logger()
 	}
-	mini, err := Autoconfig(nil, map[string]string{}, zLog)
+	mini, notices, err := autoconfigWithNotices(nil, map[string]string{}, zLog)
 	if err != nil {
 		return nil, err
 	}
@@ -562,16 +562,19 @@ func (thumb *Thumbnail) Autoconfig(logger ocfllogger.OCFLLogger) (map[string]str
 	for k, v := range mini {
 		res[k] = fmt.Sprint(v)
 	}
-	return res, nil
+	return &extensiontypes.AutoconfigResult{
+		Values:  res,
+		Notices: notices,
+	}, nil
 }
 
 // InitConfig initializes the thumbnail extension configuration and scripts in the specified folder.
-func (thumb *Thumbnail) InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (map[string]string, error) {
+func (thumb *Thumbnail) InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (*extensiontypes.AutoconfigResult, error) {
 	var zLog zLogger.ZLogger
 	if logger != nil {
 		zLog = logger.Logger()
 	}
-	_, mini, err := InitConfig(&ConfigThumbnail{Enabled: false}, scriptFolder, zLog)
+	_, mini, notices, err := initConfigWithNotices(&ConfigThumbnail{Enabled: false}, scriptFolder, zLog)
 	if err != nil {
 		return nil, err
 	}
@@ -579,7 +582,10 @@ func (thumb *Thumbnail) InitConfig(scriptFolder string, logger ocfllogger.OCFLLo
 	for k, v := range mini {
 		res[k] = fmt.Sprint(v)
 	}
-	return res, nil
+	return &extensiontypes.AutoconfigResult{
+		Values:  res,
+		Notices: notices,
+	}, nil
 }
 
 var (

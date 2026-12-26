@@ -50,4 +50,34 @@ func TestIndexerAutoconfig(t *testing.T) {
 	if conf.Siegfried.SignatureFile == "" {
 		t.Errorf("expected Siegfried signature file to be set")
 	}
+
+	conf2 := &ironmaiden.Config{
+		FFMPEG: ironmaiden.ConfigFFMPEG{
+			Enabled: true,
+		},
+		Tika: ironmaiden.ConfigTika{
+			Enabled:     true,
+			AddressMeta: "http://127.0.0.1:59999/unreachable",
+		},
+	}
+	ext := &Indexer{indexerActionConfig: conf2}
+	res, err := ext.Autoconfig(nil)
+	if err != nil {
+		t.Fatalf("(*Indexer).Autoconfig failed: %v", err)
+	}
+	if res == nil {
+		t.Fatalf("expected non-nil AutoconfigResult")
+	}
+	if !res.HasWarnings() {
+		t.Errorf("expected warnings in AutoconfigResult for missing ffprobe and unreachable tika")
+	}
+	foundTika := false
+	for _, n := range res.Notices {
+		if n.Component == "tika" && n.Level == "warning" {
+			foundTika = true
+		}
+	}
+	if !foundTika {
+		t.Errorf("expected warning notice for tika, got: %+v", res.Notices)
+	}
 }
